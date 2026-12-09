@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 
 const { recipe } = Astro.props;
 const { Content } = await recipe.render();
-const { title, date, category, tags, image, servings, prepTime, cookTime, description } = recipe.data;
+const { title, date, category, tags, image, servings, prepTime, cookTime, description, plan } = recipe.data;
 
 // Related recipes — same category, excluding this one, up to 3
 const allRecipes = await getCollection('recipes');
@@ -60,9 +60,9 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
 
     <!-- Title + favourite -->
     <div class="flex items-start gap-3 mb-3 fade-up">
-      <h1 class="font-serif text-4xl sm:text-5xl font-bold text-brown-900 dark:text-cream-100 leading-tight flex-1">{title}</h1>
+      <h1 class="font-serif text-5xl sm:text-7xl font-extrabold tracking-tight text-brown-900 dark:text-cream-100 leading-[0.95] flex-1">{title}</h1>
       <button
-        class="fav-btn flex-shrink-0 mt-1 p-2.5 rounded-xl border border-tan-200 dark:border-brown-700 hover:border-terracotta-400 dark:hover:border-terracotta-500 transition-all text-brown-400 dark:text-cream-300"
+        class="fav-btn flex-shrink-0 mt-1 p-2.5 rounded-xl border border-tan-200 dark:border-charcoal-600 hover:border-terracotta-400 dark:hover:border-terracotta-500 transition-all text-brown-400 dark:text-cream-300"
         data-slug={recipe.slug}
         aria-label="Favourite this recipe"
       >
@@ -81,7 +81,7 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
       <div id="page-stars" class="flex gap-px" data-slug={recipe.slug}>
         {[1,2,3,4,5].map(n => (
           <button
-            class="star-btn text-xl leading-none text-tan-200 dark:text-brown-700 hover:text-yellow-400 dark:hover:text-yellow-400 transition-colors"
+            class="star-btn text-xl leading-none text-tan-200 dark:text-charcoal-600 hover:text-yellow-400 dark:hover:text-yellow-400 transition-colors"
             data-value={String(n)}
             aria-label={`Rate ${n} star${n > 1 ? 's' : ''}`}
           >★</button>
@@ -95,7 +95,7 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
     )}
 
     <!-- Meta strip -->
-    <div class="fade-up flex flex-wrap items-center gap-x-4 gap-y-2 py-4 border-y border-tan-200 dark:border-brown-700 mb-8 text-sm text-brown-600 dark:text-cream-200">
+    <div class="fade-up flex flex-wrap items-center gap-x-4 gap-y-2 py-4 border-y border-tan-200 dark:border-charcoal-600 mb-8 text-sm text-brown-600 dark:text-cream-200">
       <span class="flex items-center gap-1.5">{emoji} <span class="capitalize">{label}</span></span>
       {prepTime && <span>⏱ Prep: <strong>{prepTime}</strong></span>}
       {cookTime && <span>🔥 Cook: <strong>{cookTime}</strong></span>}
@@ -103,7 +103,7 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
       {tags && tags.length > 0 && (
         <div class="flex gap-1.5 flex-wrap">
           {tags.map(t => (
-            <span class="bg-tan-100 dark:bg-brown-800 text-brown-600 dark:text-cream-200 px-2 py-0.5 rounded-full text-xs border border-tan-200 dark:border-brown-700">{t}</span>
+            <span class="bg-tan-100 dark:bg-charcoal-700 text-brown-600 dark:text-cream-200 px-2 py-0.5 rounded-full text-xs border border-tan-200 dark:border-charcoal-600">{t}</span>
           ))}
         </div>
       )}
@@ -111,19 +111,19 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
         <!-- Unit converter toggle -->
         <button
           id="unit-toggle"
-          class="flex items-center gap-1.5 text-xs font-semibold text-brown-500 dark:text-cream-300 hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors px-3 py-1.5 rounded-lg border border-tan-200 dark:border-brown-700 hover:border-terracotta-400"
+          class="flex items-center gap-1.5 text-xs font-semibold text-brown-500 dark:text-cream-300 hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors px-3 py-1.5 rounded-lg border border-tan-200 dark:border-charcoal-600 hover:border-terracotta-400"
         >
           🌡️ <span id="unit-label">Imperial</span>
         </button>
         <!-- Cook mode -->
         <button
           id="cook-mode-btn"
-          class="flex items-center gap-1.5 text-xs font-semibold text-brown-500 dark:text-cream-300 hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors px-3 py-1.5 rounded-lg border border-tan-200 dark:border-brown-700 hover:border-terracotta-400"
+          class="flex items-center gap-1.5 text-sm font-semibold bg-ember-500 hover:bg-ember-400 text-charcoal-950 transition-colors px-4 py-2 rounded-full"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 4l14 8-14 8z"/>
           </svg>
-          <span id="cook-mode-label">Cook mode</span>
+          Cook mode
         </button>
         <button onclick="window.print()" class="text-xs text-brown-400 dark:text-cream-300 hover:text-terracotta-600 transition-colors flex items-center gap-1">
           🖨️ Print
@@ -132,12 +132,12 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
     </div>
 
     <!-- Servings scaler + shopping list -->
-    <div id="scaler" class="fade-up flex flex-wrap items-center gap-4 bg-cream-50 dark:bg-brown-900 border border-tan-200 dark:border-brown-700 rounded-xl px-5 py-3 mb-8">
+    <div id="scaler" class="fade-up flex flex-wrap items-center gap-4 bg-cream-50 dark:bg-charcoal-800 border border-tan-200 dark:border-charcoal-600 rounded-xl px-5 py-3 mb-8">
       <span class="text-sm font-semibold text-brown-700 dark:text-cream-200 font-serif">Servings</span>
       <div class="flex items-center gap-3">
         <button
           id="scale-down"
-          class="w-8 h-8 rounded-full bg-brown-800 dark:bg-brown-700 text-cream-100 text-lg font-bold flex items-center justify-center hover:bg-terracotta-600 transition-colors"
+          class="w-8 h-8 rounded-full bg-brown-800 dark:bg-charcoal-600 text-cream-100 text-lg font-bold flex items-center justify-center hover:bg-terracotta-600 transition-colors"
           aria-label="Decrease servings"
         >−</button>
         <span
@@ -147,33 +147,51 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
         >{servings}</span>
         <button
           id="scale-up"
-          class="w-8 h-8 rounded-full bg-brown-800 dark:bg-brown-700 text-cream-100 text-lg font-bold flex items-center justify-center hover:bg-terracotta-600 transition-colors"
+          class="w-8 h-8 rounded-full bg-brown-800 dark:bg-charcoal-600 text-cream-100 text-lg font-bold flex items-center justify-center hover:bg-terracotta-600 transition-colors"
           aria-label="Increase servings"
         >+</button>
       </div>
       <span class="text-xs text-brown-400 dark:text-cream-300 flex-1">adjust ingredients below</span>
       <button
         id="add-to-list"
-        class="flex items-center gap-1.5 text-xs font-semibold text-brown-500 dark:text-cream-300 hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors px-3 py-1.5 rounded-lg border border-tan-200 dark:border-brown-700 hover:border-terracotta-400 ml-auto"
+        class="flex items-center gap-1.5 text-xs font-semibold text-brown-500 dark:text-cream-300 hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors px-3 py-1.5 rounded-lg border border-tan-200 dark:border-charcoal-600 hover:border-terracotta-400 ml-auto"
       >
         🛒 Add to list
       </button>
     </div>
 
-    <!-- Cook mode banner -->
-    <div id="cook-banner" class="mb-6 px-5 py-3 bg-terracotta-100 dark:bg-brown-800 border border-terracotta-300 dark:border-terracotta-600 rounded-xl text-sm text-terracotta-800 dark:text-terracotta-300 items-center gap-2" style="display:none">
-      <span>👆</span>
-      <span>Tap each step to mark it active, tap again to mark it done.</span>
-    </div>
+    <!-- Eat-at planner (only for recipes with a `plan` in frontmatter) -->
+    {plan && plan.length > 0 && (
+      <section id="planner" class="fade-up mb-8 rounded-2xl bg-ember-500 text-charcoal-950 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-4 mb-5">
+          <div class="flex-1 min-w-[12rem]">
+            <h2 class="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight">Eat-at planner</h2>
+            <p class="text-sm mt-1">Pick when you want to eat — the timings work backwards.</p>
+          </div>
+          <label class="flex items-center gap-3 bg-charcoal-950 text-cream-100 rounded-full pl-5 pr-2 py-2">
+            <span class="text-sm">Eat at</span>
+            <input id="eat-at" type="time" value="18:00" step="900" class="bg-charcoal-800 text-cream-100 rounded-full px-3 py-2 font-serif text-xl font-bold [color-scheme:dark]" />
+          </label>
+        </div>
+        <ol class="list-none m-0 p-0 divide-y divide-charcoal-950/15">
+          {plan.map(step => (
+            <li class="flex gap-4 py-2.5">
+              <strong class="plan-time w-28 flex-shrink-0 tabular-nums" data-before={step.before ?? ''}>{step.when ?? ''}</strong>
+              <span>{step.label}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
 
     <!-- Recipe body -->
-    <div class="recipe-content prose prose-stone max-w-none prose-headings:font-serif prose-h2:border-b prose-h2:border-tan-200 dark:prose-h2:border-brown-700 prose-h2:pb-2 prose-a:text-terracotta-600 prose-img:rounded-xl prose-img:shadow-md">
+    <div class="recipe-content prose prose-stone max-w-none prose-headings:font-serif prose-h2:border-b prose-h2:border-tan-200 dark:prose-h2:border-charcoal-600 prose-h2:pb-2 prose-a:text-terracotta-600 prose-img:rounded-xl prose-img:shadow-md">
       <Content />
     </div>
 
     <!-- Related recipes -->
     {related.length > 0 && (
-      <section class="mt-16 pt-10 border-t border-tan-200 dark:border-brown-700">
+      <section class="mt-16 pt-10 border-t border-tan-200 dark:border-charcoal-600">
         <h2 class="font-serif text-2xl text-brown-800 dark:text-cream-100 mb-6 fade-up">
           More {label} recipes
         </h2>
@@ -196,6 +214,40 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
     )}
 
   </article>
+
+  <!-- Full-screen cook mode -->
+  <div id="cook-overlay" class="fixed inset-0 z-[400] bg-charcoal-950 text-cream-100 hidden" role="dialog" aria-modal="true" aria-label={`Cook mode — ${title}`}>
+    <div class="h-full max-w-2xl mx-auto flex flex-col gap-5 px-5 pt-5 pb-8">
+      <div class="flex items-center gap-3">
+        <button id="cook-exit" aria-label="Exit cook mode" class="w-11 h-11 rounded-full bg-charcoal-800 flex items-center justify-center hover:bg-charcoal-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="flex-1 min-w-0">
+          <p class="font-serif text-xl font-bold truncate">{title}</p>
+          <p id="cook-count" class="text-sm text-cream-300"></p>
+        </div>
+        <span id="cook-wake" class="hidden text-xs text-pine-200 bg-pine-900 px-3 py-2 rounded-full">Screen stays on</span>
+      </div>
+      <div class="h-1.5 rounded-full bg-charcoal-700 overflow-hidden"><div id="cook-progress" class="h-full bg-ember-500 rounded-full transition-all duration-300" style="width:0%"></div></div>
+      <div class="flex-1 min-h-0 overflow-y-auto flex flex-col justify-center gap-4">
+        <p id="cook-num" class="font-serif text-8xl font-extrabold leading-none text-ember-500 tracking-tight"></p>
+        <p id="cook-text" class="font-serif text-2xl sm:text-4xl font-medium leading-snug"></p>
+      </div>
+      <div id="cook-timer" class="hidden items-center gap-4 rounded-3xl bg-charcoal-800 border border-charcoal-600 px-5 py-4">
+        <div class="flex-1">
+          <p class="text-xs uppercase tracking-[0.2em] text-cream-300 font-semibold">Timer</p>
+          <p id="cook-clock" class="font-serif text-4xl font-bold tabular-nums"></p>
+        </div>
+        <button id="cook-timer-btn" class="h-14 px-6 rounded-full bg-ember-500 text-charcoal-950 font-semibold">Start</button>
+      </div>
+      <div class="flex gap-3">
+        <button id="cook-prev" aria-label="Previous step" class="w-16 h-16 rounded-full border border-charcoal-600 flex items-center justify-center hover:bg-charcoal-800 disabled:opacity-30">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button id="cook-next" class="flex-1 h-16 rounded-full bg-cream-100 text-charcoal-950 text-lg font-semibold hover:bg-white">Next step</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast notification -->
   <div
@@ -351,7 +403,7 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
           btn.classList.toggle('text-yellow-400',  filled);
           btn.classList.toggle('dark:text-yellow-400', filled);
           btn.classList.toggle('text-tan-200',     !filled);
-          btn.classList.toggle('dark:text-brown-700', !filled);
+          btn.classList.toggle('dark:text-charcoal-600', !filled);
         });
         if (ratingLbl) ratingLbl.textContent = n > 0 ? `${n} / 5` : '';
       }
@@ -427,68 +479,136 @@ const { emoji, label } = categoryMeta[category] ?? { emoji: '🍽️', label: ca
       }
     });
 
-    // ── Cook mode ──────────────────────────────────────────────────────────
-    const cookBtn    = document.getElementById('cook-mode-btn');
-    const cookLabel  = document.getElementById('cook-mode-label');
-    const cookBanner = document.getElementById('cook-banner') as HTMLElement | null;
-    const article    = document.querySelector('article');
+    // ── Eat-at planner ─────────────────────────────────────────────────────
+    const eatAt = document.getElementById('eat-at') as HTMLInputElement | null;
+    if (eatAt) {
+      const renderPlan = () => {
+        const [h, m] = (eatAt.value || '18:00').split(':').map(Number);
+        const eatMins = h * 60 + m;
+        document.querySelectorAll<HTMLElement>('.plan-time').forEach(el => {
+          if (el.dataset.before === '') return; // fixed label, e.g. "Night before"
+          const t = (((eatMins - Number(el.dataset.before)) % 1440) + 1440) % 1440;
+          const prevDay = eatMins - Number(el.dataset.before) < 0;
+          el.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}${prevDay ? ' (day before)' : ''}`;
+        });
+      };
+      eatAt.addEventListener('input', renderPlan);
+      renderPlan();
+    }
 
-    if (!cookBtn || !article) return;
+    // ── Cook mode (full-screen, one step at a time) ────────────────────────
+    const cookBtn     = document.getElementById('cook-mode-btn');
+    const overlay     = document.getElementById('cook-overlay');
+    const cookNum     = document.getElementById('cook-num');
+    const cookText    = document.getElementById('cook-text');
+    const cookCount   = document.getElementById('cook-count');
+    const cookProg    = document.getElementById('cook-progress');
+    const cookWake    = document.getElementById('cook-wake');
+    const timerBox    = document.getElementById('cook-timer');
+    const timerClock  = document.getElementById('cook-clock');
+    const timerBtn    = document.getElementById('cook-timer-btn') as HTMLButtonElement | null;
+    const prevBtn     = document.getElementById('cook-prev') as HTMLButtonElement | null;
+    const nextBtn     = document.getElementById('cook-next') as HTMLButtonElement | null;
+    const exitBtn     = document.getElementById('cook-exit');
 
-    let cookModeOn = false;
+    if (!cookBtn || !overlay) return;
+
+    let steps: string[] = [];
+    let idx = 0;
+    let remaining = 0;
+    let ticker: ReturnType<typeof setInterval> | null = null;
     let wakeLock: WakeLockSentinel | null = null;
-    let activeStep: HTMLLIElement | null  = null;
 
-    function handleStepClick(step: HTMLLIElement, allSteps: HTMLLIElement[], idx: number) {
-      if (!cookModeOn) return;
-      if (step.classList.contains('cook-active')) {
-        step.classList.replace('cook-active', 'cook-done');
-        const next = allSteps[idx + 1];
-        if (next) {
-          next.classList.add('cook-active');
-          activeStep = next;
-          next.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          activeStep = null;
-        }
-      } else if (step.classList.contains('cook-done')) {
-        step.classList.replace('cook-done', 'cook-active');
-        activeStep?.classList.remove('cook-active');
-        activeStep = step;
-      } else {
-        activeStep?.classList.remove('cook-active');
-        step.classList.add('cook-active');
-        activeStep = step;
-      }
+    // "3 hours", "30 minutes", "2 hours ish", "45 mins", "1.5 hrs"
+    function durationOf(text: string): number {
+      const m = text.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?)\b/i);
+      if (!m) return 0;
+      const n = parseFloat(m[1]);
+      return Math.round(/^h/i.test(m[2]) ? n * 3600 : n * 60);
     }
 
-    async function enableCookMode() {
-      cookModeOn = true;
-      if (cookLabel)  cookLabel.textContent = 'Exit cook mode';
-      if (cookBanner) cookBanner.style.display = 'flex';
-      article.classList.add('cook-mode');
-      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
-      const steps = Array.from(article.querySelectorAll<HTMLLIElement>('.recipe-content ol > li'));
+    function fmtClock(sec: number): string {
+      const h = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+      const p = (x: number) => String(x).padStart(2, '0');
+      return (h ? `${h}:` : '') + `${p(mm)}:${p(ss)}`;
+    }
+
+    function stopTimer() {
+      if (ticker) { clearInterval(ticker); ticker = null; }
+    }
+
+    function renderTimer() {
+      if (timerClock) timerClock.textContent = fmtClock(remaining);
+      if (timerBtn) timerBtn.textContent = ticker ? 'Pause' : remaining === 0 ? 'Done' : 'Start';
+    }
+
+    function show(i: number) {
+      stopTimer();
+      idx = Math.max(0, Math.min(steps.length - 1, i));
+      const text = steps[idx];
+      if (cookNum)   cookNum.textContent = String(idx + 1);
+      if (cookText)  cookText.textContent = text;
+      if (cookCount) cookCount.textContent = `Step ${idx + 1} of ${steps.length}`;
+      if (cookProg)  cookProg.style.width = `${((idx + 1) / steps.length) * 100}%`;
+      if (prevBtn)   prevBtn.disabled = idx === 0;
+      if (nextBtn)   nextBtn.textContent = idx === steps.length - 1 ? 'Finish' : 'Next step';
+      remaining = durationOf(text);
+      timerBox?.classList.toggle('hidden', remaining === 0);
+      timerBox?.classList.toggle('flex', remaining > 0);
+      renderTimer();
+    }
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'ArrowRight') show(idx + 1);
+      else if (e.key === 'ArrowLeft') show(idx - 1);
+      else if (e.key === 'Escape') closeCook();
+    }
+
+    async function openCook() {
+      steps = Array.from(document.querySelectorAll<HTMLLIElement>('.recipe-content ol > li'))
+        .map(li => (li.textContent ?? '').trim())
+        .filter(Boolean);
       if (steps.length === 0) return;
-      steps[0].classList.add('cook-active');
-      activeStep = steps[0];
-      steps.forEach((step, i) =>
-        step.addEventListener('click', () => handleStepClick(step, steps, i))
-      );
+      overlay!.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.addEventListener('keydown', onKey);
+      show(0);
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          cookWake?.classList.remove('hidden');
+        }
+      } catch (_) {}
     }
 
-    async function disableCookMode() {
-      cookModeOn = false;
-      if (cookLabel)  cookLabel.textContent = 'Cook mode';
-      if (cookBanner) cookBanner.style.display = 'none';
-      article.classList.remove('cook-mode');
-      article.querySelectorAll<HTMLLIElement>('ol > li').forEach(s =>
-        s.classList.remove('cook-active', 'cook-done')
-      );
-      activeStep = null;
+    async function closeCook() {
+      stopTimer();
+      overlay!.classList.add('hidden');
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+      cookWake?.classList.add('hidden');
       if (wakeLock) { await wakeLock.release(); wakeLock = null; }
     }
 
-    cookBtn.addEventListener('click', () => cookModeOn ? disableCookMode() : enableCookMode());
+    cookBtn.addEventListener('click', openCook);
+    exitBtn?.addEventListener('click', closeCook);
+    prevBtn?.addEventListener('click', () => show(idx - 1));
+    nextBtn?.addEventListener('click', () => (idx === steps.length - 1 ? closeCook() : show(idx + 1)));
+    timerBtn?.addEventListener('click', () => {
+      if (ticker) { stopTimer(); renderTimer(); return; }
+      if (remaining === 0) return;
+      ticker = setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        if (remaining === 0) {
+          stopTimer();
+          if ('vibrate' in navigator) navigator.vibrate([300, 150, 300]);
+        }
+        renderTimer();
+      }, 1000);
+      renderTimer();
+    });
+
+    // Clean up if the user navigates away mid-cook
+    document.addEventListener('astro:before-preparation', closeCook, { once: true });
   });
 </script>

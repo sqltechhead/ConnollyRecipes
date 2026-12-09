@@ -40,14 +40,35 @@ export default {
           200: '#e8d5b7',
           100: '#f2e8d5',
         },
+        ember: {
+          600: '#e2602c',
+          500: '#ff7a45',
+          400: '#ff8a57',
+          300: '#ffb08c',
+        },
+        charcoal: {
+          950: '#0f0c0a',
+          900: '#171310',
+          800: '#211b16',
+          700: '#2e2620',
+          600: '#3a3029',
+        },
+        pine: {
+          900: '#1a2618',
+          800: '#22301f',
+          200: '#d4ddcf',
+        },
+        butter: {
+          400: '#f2c14e',
+        },
         amber: {
           600: '#b45309',
           100: '#fef3c7',
         },
       },
       fontFamily: {
-        serif: ['Playfair Display', 'Georgia', 'serif'],
-        sans: ['Lato', 'system-ui', 'sans-serif'],
+        serif: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       typography: (theme) => ({
         stone: {

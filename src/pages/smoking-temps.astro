@@ -68,14 +68,14 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
     <a href={`${base}smoking`} class="text-sm text-brown-500 dark:text-cream-300 hover:text-terracotta-600 transition-colors flex items-center gap-1.5">
       ← Back to Smoking
     </a>
-    <div class="inline-flex rounded-lg border border-tan-200 dark:border-brown-700 overflow-hidden text-sm font-semibold">
+    <div class="inline-flex rounded-lg border border-tan-200 dark:border-charcoal-600 overflow-hidden text-sm font-semibold">
       <button id="btn-celsius" class="px-4 py-2 bg-brown-900 text-cream-100 transition-colors">°C</button>
-      <button id="btn-fahrenheit" class="px-4 py-2 bg-cream-50 dark:bg-brown-900 text-brown-700 dark:text-cream-200 hover:bg-tan-100 dark:hover:bg-brown-800 transition-colors">°F</button>
+      <button id="btn-fahrenheit" class="px-4 py-2 bg-cream-50 dark:bg-charcoal-800 text-brown-700 dark:text-cream-200 hover:bg-tan-100 dark:hover:bg-charcoal-700 transition-colors">°F</button>
     </div>
   </div>
 
   <!-- Stall note -->
-  <div class="fade-up mb-10 p-4 sm:p-5 bg-amber-50 dark:bg-brown-900 border border-amber-200 dark:border-amber-800/40 rounded-xl text-sm text-amber-800 dark:text-amber-400 leading-relaxed">
+  <div class="fade-up mb-10 p-4 sm:p-5 bg-amber-50 dark:bg-charcoal-800 border border-amber-200 dark:border-amber-800/40 rounded-xl text-sm text-amber-800 dark:text-butter-400 leading-relaxed">
     <strong>💡 The Stall:</strong> Brisket and pork shoulder typically stall between
     <span class="temp-val font-bold" data-c="65" data-f="149">65°C</span> and
     <span class="temp-val font-bold" data-c="75" data-f="167">75°C</span>
@@ -90,7 +90,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
     </h2>
 
     <h3 class="font-serif text-lg font-semibold text-brown-700 dark:text-cream-200 mb-3 fade-up">🔥 BBQ &amp; Low &amp; Slow</h3>
-    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-brown-700 mb-8 fade-up">
+    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-charcoal-600 mb-8 fade-up">
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-brown-900 text-cream-100">
@@ -101,11 +101,11 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
         </thead>
         <tbody>
           {meatTemps.filter(m => m.category === 'bbq').map((m, i) => (
-            <tr class:list={['border-t border-tan-200 dark:border-brown-700', i % 2 === 0 ? 'bg-cream-50 dark:bg-brown-900' : 'bg-white dark:bg-brown-950']}>
+            <tr class:list={['border-t border-tan-200 dark:border-charcoal-600', i % 2 === 0 ? 'bg-cream-50 dark:bg-charcoal-800' : 'bg-white dark:bg-charcoal-900']}>
               <td class="px-4 py-3 font-medium text-brown-900 dark:text-cream-100">{m.meat}</td>
               <td class="px-4 py-3 text-center">
                 <span
-                  class="inline-block bg-terracotta-100 dark:bg-terracotta-900/30 text-terracotta-800 dark:text-terracotta-300 font-bold px-3 py-1 rounded-full temp-display"
+                  class="inline-block bg-terracotta-100 dark:bg-terracotta-900/30 text-terracotta-800 dark:text-ember-400 font-bold px-3 py-1 rounded-full temp-display"
                   data-min-c={m.minC}
                   data-max-c={m.maxC}
                 >
@@ -120,7 +120,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
     </div>
 
     <h3 class="font-serif text-lg font-semibold text-brown-700 dark:text-cream-200 mb-3 fade-up">🐔 Poultry</h3>
-    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-brown-700 mb-8 fade-up">
+    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-charcoal-600 mb-8 fade-up">
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-brown-900 text-cream-100">
@@ -131,11 +131,11 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
         </thead>
         <tbody>
           {meatTemps.filter(m => m.category === 'poultry').map((m, i) => (
-            <tr class:list={['border-t border-tan-200 dark:border-brown-700', i % 2 === 0 ? 'bg-cream-50 dark:bg-brown-900' : 'bg-white dark:bg-brown-950']}>
+            <tr class:list={['border-t border-tan-200 dark:border-charcoal-600', i % 2 === 0 ? 'bg-cream-50 dark:bg-charcoal-800' : 'bg-white dark:bg-charcoal-900']}>
               <td class="px-4 py-3 font-medium text-brown-900 dark:text-cream-100">{m.meat}</td>
               <td class="px-4 py-3 text-center">
                 <span
-                  class="inline-block bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400 font-bold px-3 py-1 rounded-full temp-display"
+                  class="inline-block bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-butter-400 font-bold px-3 py-1 rounded-full temp-display"
                   data-min-c={m.minC}
                   data-max-c={m.maxC}
                 >
@@ -150,7 +150,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
     </div>
 
     <h3 class="font-serif text-lg font-semibold text-brown-700 dark:text-cream-200 mb-3 fade-up">🥩 Other</h3>
-    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-brown-700 mb-8 fade-up">
+    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-charcoal-600 mb-8 fade-up">
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-brown-900 text-cream-100">
@@ -161,7 +161,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
         </thead>
         <tbody>
           {meatTemps.filter(m => m.category === 'other').map((m, i) => (
-            <tr class:list={['border-t border-tan-200 dark:border-brown-700', i % 2 === 0 ? 'bg-cream-50 dark:bg-brown-900' : 'bg-white dark:bg-brown-950']}>
+            <tr class:list={['border-t border-tan-200 dark:border-charcoal-600', i % 2 === 0 ? 'bg-cream-50 dark:bg-charcoal-800' : 'bg-white dark:bg-charcoal-900']}>
               <td class="px-4 py-3 font-medium text-brown-900 dark:text-cream-100">{m.meat}</td>
               <td class="px-4 py-3 text-center">
                 <span
@@ -185,7 +185,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
     <h2 class="font-serif text-2xl font-bold text-brown-900 dark:text-cream-100 mb-6 fade-up">Smoker Temperatures</h2>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       {smokerTemps.map((s, i) => (
-        <div class="fade-up rounded-xl border border-tan-200 dark:border-brown-700 p-5 bg-cream-50 dark:bg-brown-900" data-delay={i + 1}>
+        <div class="fade-up rounded-xl border border-tan-200 dark:border-charcoal-600 p-5 bg-cream-50 dark:bg-charcoal-800" data-delay={i + 1}>
           <p class="font-serif text-lg font-bold text-brown-900 dark:text-cream-100 mb-1">{s.style}</p>
           <p class="text-2xl font-bold text-terracotta-600 dark:text-terracotta-400 mb-2 smoker-temp"
             data-min-c={s.minC} data-max-c={s.maxC}>
@@ -200,7 +200,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
   <!-- Wood guide -->
   <section class="mb-12">
     <h2 class="font-serif text-2xl font-bold text-brown-900 dark:text-cream-100 mb-6 fade-up">Wood Pairing Guide</h2>
-    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-brown-700 fade-up">
+    <div class="overflow-x-auto rounded-xl border border-tan-200 dark:border-charcoal-600 fade-up">
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-brown-900 text-cream-100">
@@ -211,7 +211,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
         </thead>
         <tbody>
           {woods.map((w, i) => (
-            <tr class:list={['border-t border-tan-200 dark:border-brown-700', i % 2 === 0 ? 'bg-cream-50 dark:bg-brown-900' : 'bg-white dark:bg-brown-950']}>
+            <tr class:list={['border-t border-tan-200 dark:border-charcoal-600', i % 2 === 0 ? 'bg-cream-50 dark:bg-charcoal-800' : 'bg-white dark:bg-charcoal-900']}>
               <td class="px-4 py-3 font-bold text-brown-900 dark:text-cream-100">{w.wood}</td>
               <td class="px-4 py-3 text-brown-600 dark:text-cream-200">{w.flavour}</td>
               <td class="px-4 py-3 text-brown-500 dark:text-cream-300">{w.bestFor}</td>
@@ -257,7 +257,7 @@ function toF(c: number) { return Math.round(c * 1.8 + 32); }
       });
 
       const activeClass   = ['bg-brown-900', 'text-cream-100'];
-      const inactiveClass = ['bg-cream-50', 'dark:bg-brown-900', 'text-brown-700', 'dark:text-cream-200'];
+      const inactiveClass = ['bg-cream-50', 'dark:bg-charcoal-800', 'text-brown-700', 'dark:text-cream-200'];
 
       if (isFahrenheit) {
         btnC?.classList.remove(...activeClass); btnC?.classList.add(...inactiveClass);

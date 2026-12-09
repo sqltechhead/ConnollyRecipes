@@ -16,13 +16,13 @@ const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
 
 const categoryConfig: Record<string, { badge: string; darkBadge: string; placeholder: string; label: string }> = {
-  smoking:   { badge: 'bg-terracotta-100 text-terracotta-900', darkBadge: 'dark:bg-brown-800 dark:text-terracotta-300', placeholder: '🥩', label: 'Smoking'    },
-  cakes:     { badge: 'bg-sage-100 text-sage-700',             darkBadge: 'dark:bg-brown-800 dark:text-sage-300',       placeholder: '🎂', label: 'Cakes'      },
-  traybakes: { badge: 'bg-sage-100 text-sage-600',             darkBadge: 'dark:bg-brown-800 dark:text-sage-300',       placeholder: '🍫', label: 'Tray Bakes' },
-  breads:    { badge: 'bg-tan-100 text-brown-600',             darkBadge: 'dark:bg-brown-800 dark:text-cream-200',      placeholder: '🍞', label: 'Breads'     },
-  cooking:   { badge: 'bg-tan-100 text-brown-700',             darkBadge: 'dark:bg-brown-800 dark:text-cream-200',      placeholder: '🍳', label: 'Cooking'    },
-  rubs:      { badge: 'bg-amber-100 text-amber-600',           darkBadge: 'dark:bg-brown-800 dark:text-amber-400',      placeholder: '🧂', label: 'Rubs'       },
-  sauces:    { badge: 'bg-terracotta-100 text-terracotta-700', darkBadge: 'dark:bg-brown-800 dark:text-terracotta-300', placeholder: '🫙', label: 'Sauces'     },
+  smoking:   { badge: 'bg-terracotta-100 text-terracotta-900', darkBadge: 'dark:bg-charcoal-700 dark:text-ember-400', placeholder: '🥩', label: 'Smoking'    },
+  cakes:     { badge: 'bg-sage-100 text-sage-700',             darkBadge: 'dark:bg-charcoal-700 dark:text-sage-300',       placeholder: '🎂', label: 'Cakes'      },
+  traybakes: { badge: 'bg-sage-100 text-sage-600',             darkBadge: 'dark:bg-charcoal-700 dark:text-sage-300',       placeholder: '🍫', label: 'Tray Bakes' },
+  breads:    { badge: 'bg-tan-100 text-brown-600',             darkBadge: 'dark:bg-charcoal-700 dark:text-cream-200',      placeholder: '🍞', label: 'Breads'     },
+  cooking:   { badge: 'bg-tan-100 text-brown-700',             darkBadge: 'dark:bg-charcoal-700 dark:text-cream-200',      placeholder: '🍳', label: 'Cooking'    },
+  rubs:      { badge: 'bg-amber-100 text-amber-600',           darkBadge: 'dark:bg-charcoal-700 dark:text-butter-400',      placeholder: '🧂', label: 'Rubs'       },
+  sauces:    { badge: 'bg-terracotta-100 text-terracotta-700', darkBadge: 'dark:bg-charcoal-700 dark:text-ember-400', placeholder: '🫙', label: 'Sauces'     },
 };
 
 const cfg = categoryConfig[category] ?? categoryConfig.cooking;
@@ -31,20 +31,20 @@ const searchText = [title, description ?? '', category, ...(tags ?? [])].join(' 
 
 <a
   href={`${base}recipes/${slug}`}
-  class="recipe-card fade-up group flex flex-col bg-cream-50 dark:bg-brown-900 rounded-xl overflow-hidden border border-tan-200 dark:border-brown-700 hover:border-terracotta-400 dark:hover:border-terracotta-500 hover:shadow-lg dark:hover:shadow-brown-950/50 transition-all duration-200"
+  class="recipe-card fade-up group flex flex-col bg-cream-50 dark:bg-charcoal-800 rounded-xl overflow-hidden border border-tan-200 dark:border-charcoal-600 hover:border-terracotta-400 dark:hover:border-terracotta-500 hover:shadow-lg dark:hover:shadow-black/50 transition-all duration-200"
   data-search={searchText}
   data-slug={slug}
   data-delay={delay}
 >
   <!-- Image / placeholder -->
-  <div class="relative aspect-[4/3] overflow-hidden bg-cream-200 dark:bg-brown-800 flex-shrink-0">
+  <div class="relative aspect-[4/3] overflow-hidden bg-cream-200 dark:bg-charcoal-700 flex-shrink-0">
     {image
       ? <img src={`${base}${image}`} alt={title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
       : <div class="w-full h-full flex items-center justify-center text-6xl">{cfg.placeholder}</div>
     }
     <!-- Favourite button -->
     <button
-      class="fav-btn absolute top-2 right-2 p-1.5 rounded-full bg-white/80 dark:bg-brown-950/80 backdrop-blur-sm shadow-md hover:scale-110 transition-transform text-brown-400 dark:text-cream-300"
+      class="fav-btn absolute top-2 right-2 p-1.5 rounded-full bg-white/80 dark:bg-charcoal-900/80 backdrop-blur-sm shadow-md hover:scale-110 transition-transform text-brown-400 dark:text-cream-300"
       data-slug={slug}
       aria-label="Favourite this recipe"
     >
@@ -63,7 +63,7 @@ const searchText = [title, description ?? '', category, ...(tags ?? [])].join(' 
       <span class:list={['text-xs font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wide', cfg.badge, cfg.darkBadge]}>{cfg.label}</span>
       {cookTime && <span class="text-xs text-brown-500 dark:text-cream-300">⏱ {cookTime}</span>}
     </div>
-    <h3 class="font-serif text-lg font-semibold text-brown-900 dark:text-cream-100 group-hover:text-terracotta-600 dark:group-hover:text-terracotta-400 transition-colors leading-snug">
+    <h3 class="font-serif text-lg font-semibold text-brown-900 dark:text-cream-100 group-hover:text-terracotta-600 dark:group-hover:text-ember-400 transition-colors leading-snug">
       {title}
     </h3>
     {description && (

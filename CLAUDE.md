@@ -59,6 +59,11 @@ prepTime: "30 mins"      # optional
 cookTime: "2 hours"      # optional
 image: assets/images/filename.jpg  # optional
 description: "One sentence shown on the recipe card."
+plan:                    # optional — enables the eat-at planner
+  - label: "Rub the meat"
+    when: "Night before" # fixed label instead of a time
+  - label: "On the smoker"
+    before: 330          # minutes before eating
 ```
 
 ### Markdown conventions

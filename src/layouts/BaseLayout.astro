@@ -35,32 +35,34 @@ const currentPath = Astro.url.pathname;
   <ViewTransitions />
   <!-- Anti-flicker: apply dark class before paint -->
   <script is:inline>
-    if (localStorage.getItem('theme') === 'dark') {
+    // Dark (Smokehouse) is the default; only an explicit 'light' choice opts out
+    if (localStorage.getItem('theme') !== 'light') {
       document.documentElement.classList.add('dark');
     }
   </script>
 </head>
-<body class="min-h-screen flex flex-col bg-cream-100 dark:bg-brown-950 dark:text-cream-100">
+<body class="min-h-screen flex flex-col bg-cream-100 dark:bg-charcoal-900 dark:text-cream-100">
 
   <!-- Scroll progress bar -->
   <div
     id="progress-bar"
     transition:persist
-    class="fixed top-0 left-0 h-[3px] bg-terracotta-500 z-[200] pointer-events-none rounded-r-full"
+    class="fixed top-0 left-0 h-[3px] bg-ember-500 z-[200] pointer-events-none rounded-r-full"
     style="width: 0%"
   ></div>
 
-  <header id="site-header" transition:persist class="bg-brown-900 dark:bg-brown-950 shadow-lg">
+  <header id="site-header" transition:persist class="bg-charcoal-900 border-b border-charcoal-700">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="header-inner flex items-center justify-between h-16">
-        <a href={base} class="font-serif text-xl sm:text-2xl font-bold text-cream-100 hover:text-terracotta-300 transition-colors tracking-wide">
-          Connolly Recipes
+        <a href={base} class="flex items-baseline gap-2 text-cream-100 hover:text-ember-400 transition-colors">
+          <span class="font-serif text-2xl sm:text-[1.65rem] font-extrabold tracking-tight">Connolly</span>
+          <span class="text-[0.7rem] sm:text-xs uppercase tracking-[0.2em] text-cream-300/80">Recipes</span>
         </a>
         <nav class="hidden sm:flex items-center gap-5">
           {nav.map(({ label, href }) => (
             <a
               href={href}
-              class:list={['text-cream-200 hover:text-terracotta-300 transition-colors uppercase tracking-widest text-xs font-semibold', currentPath.includes(`/${label.toLowerCase()}`) && '!text-terracotta-300']}
+              class:list={['text-cream-200 hover:text-ember-400 transition-colors text-[0.95rem] font-medium', currentPath.includes(href.replace(base, '/')) && '!text-ember-400']}
             >
               {label}
             </a>
@@ -68,17 +70,17 @@ const currentPath = Astro.url.pathname;
         </nav>
         <div class="flex items-center gap-2">
           <!-- Shopping list -->
-          <a href={`${base}shopping-list`} aria-label="Shopping list" class="relative p-2 text-cream-200 hover:text-terracotta-300 hover:bg-brown-800 rounded-lg transition-all">
+          <a href={`${base}shopping-list`} aria-label="Shopping list" class="relative p-2 text-cream-200 hover:text-ember-400 hover:bg-charcoal-700 rounded-lg transition-all">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
             </svg>
-            <span id="cart-badge" class="absolute -top-0.5 -right-0.5 bg-terracotta-500 text-white text-[9px] font-bold min-w-[1rem] h-4 rounded-full flex items-center justify-center px-0.5 leading-none" style="display:none"></span>
+            <span id="cart-badge" class="absolute -top-0.5 -right-0.5 bg-ember-500 text-charcoal-950 text-[9px] font-bold min-w-[1rem] h-4 rounded-full flex items-center justify-center px-0.5 leading-none" style="display:none"></span>
           </a>
           <!-- Dark mode toggle -->
           <button
             id="theme-toggle"
             aria-label="Toggle dark mode"
-            class="p-2 rounded-lg text-cream-200 hover:text-terracotta-300 hover:bg-brown-800 transition-all"
+            class="p-2 rounded-lg text-cream-200 hover:text-ember-400 hover:bg-charcoal-700 transition-all"
           >
             <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
@@ -94,14 +96,14 @@ const currentPath = Astro.url.pathname;
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
             </summary>
-            <div class="absolute right-0 mt-2 w-44 bg-brown-800 dark:bg-brown-950 rounded-lg shadow-xl z-50 overflow-hidden">
+            <div class="absolute right-0 mt-2 w-44 bg-charcoal-800 border border-charcoal-600 rounded-lg shadow-xl z-50 overflow-hidden">
               {nav.map(({ label, href, emoji }) => (
-                <a href={href} class="flex items-center gap-2 px-4 py-3 text-cream-200 hover:bg-brown-700 hover:text-terracotta-300 text-sm font-medium transition-colors">
+                <a href={href} class="flex items-center gap-2 px-4 py-3 text-cream-200 hover:bg-charcoal-700 hover:text-ember-400 text-sm font-medium transition-colors">
                   <span>{emoji}</span>
                   <span>{label}</span>
                 </a>
               ))}
-              <a href={`${base}shopping-list`} class="flex items-center gap-2 px-4 py-3 text-cream-200 hover:bg-brown-700 hover:text-terracotta-300 text-sm font-medium transition-colors border-t border-brown-700">
+              <a href={`${base}shopping-list`} class="flex items-center gap-2 px-4 py-3 text-cream-200 hover:bg-charcoal-700 hover:text-ember-400 text-sm font-medium transition-colors border-t border-charcoal-600">
                 <span>🛒</span><span>Shopping List</span>
               </a>
             </div>
@@ -115,9 +117,9 @@ const currentPath = Astro.url.pathname;
     <slot />
   </main>
 
-  <footer class="bg-brown-900 dark:bg-brown-950 text-cream-300 py-8 mt-8 border-t border-brown-800">
+  <footer class="bg-charcoal-900 text-cream-300 py-10 mt-8 border-t border-charcoal-700">
     <div class="max-w-6xl mx-auto px-6 text-center">
-      <p class="font-serif text-lg mb-1">Connolly Recipes</p>
+      <p class="font-serif text-xl font-extrabold tracking-tight text-cream-100 mb-1">Connolly</p>
       <p class="text-sm text-cream-300 opacity-60">&copy; {new Date().getFullYear()} — smoking, baking & cooking</p>
     </div>
   </footer>
@@ -153,7 +155,7 @@ const currentPath = Astro.url.pathname;
       moon?.classList.toggle('hidden', dark);
       sun?.classList.toggle('hidden', !dark);
     }
-    applyTheme(localStorage.getItem('theme') === 'dark');
+    applyTheme(localStorage.getItem('theme') !== 'light');
 
     toggle?.addEventListener('click', () => {
       const isDark = html.classList.contains('dark');

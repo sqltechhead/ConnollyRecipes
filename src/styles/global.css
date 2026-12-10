@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -11,6 +11,7 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -84,49 +85,23 @@
   transform: rotate(45deg);
 }
 
-/* Cook mode */
-.cook-mode ol > li {
-  cursor: pointer;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  margin: 0.25rem 0;
-  transition: all 0.2s ease;
-  opacity: 0.4;
-  border-left: 3px solid transparent;
-  list-style-position: inside;
-}
-.cook-mode ol > li:hover {
-  opacity: 0.7;
-  background-color: rgba(212, 87, 42, 0.07);
-}
-.cook-mode ol > li.cook-active {
-  opacity: 1;
-  background-color: rgba(212, 87, 42, 0.12);
-  border-left-color: #d4572a;
-}
-.cook-mode ol > li.cook-done {
-  opacity: 0.28;
-  text-decoration: line-through;
-  text-decoration-color: #c1440e;
-}
-
 /* Dark mode prose overrides */
 .dark .recipe-content {
   --tw-prose-body: #ecd9c0;
   --tw-prose-headings: #faf7f2;
   --tw-prose-lead: #ecd9c0;
-  --tw-prose-links: #e06b40;
+  --tw-prose-links: #ff8a57;
   --tw-prose-bold: #faf7f2;
   --tw-prose-counters: #ecd9c0;
-  --tw-prose-bullets: #e06b40;
-  --tw-prose-hr: #6b3a22;
+  --tw-prose-bullets: #ff8a57;
+  --tw-prose-hr: #3a3029;
   --tw-prose-quotes: #ecd9c0;
-  --tw-prose-quote-borders: #d4572a;
+  --tw-prose-quote-borders: #ff7a45;
   --tw-prose-captions: #ecd9c0;
   --tw-prose-code: #faf7f2;
-  --tw-prose-pre-bg: #4a2c1a;
-  --tw-prose-th-borders: #6b3a22;
-  --tw-prose-td-borders: #6b3a22;
+  --tw-prose-pre-bg: #211b16;
+  --tw-prose-th-borders: #3a3029;
+  --tw-prose-td-borders: #3a3029;
 }
 
 @media print {

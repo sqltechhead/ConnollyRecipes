@@ -4,6 +4,17 @@ date: 2024-06-18
 category: smoking
 tags: ["Beef"]
 servings: 4
+plan:
+  - label: "Rub the brisket"
+    when: "Night before"
+  - label: "Brisket on the smoker, fat side down (110°C)"
+    before: 330
+  - label: "Flip fat side up, foil wrap, probe in"
+    before: 150
+  - label: "About 90°C and tender — into the cool box"
+    before: 30
+  - label: "Slice and serve"
+    before: 0
 ---
 
 ## Ingredients

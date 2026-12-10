@@ -12,6 +12,13 @@ const recipes = defineCollection({
     prepTime: z.string().optional(),
     cookTime: z.string().optional(),
     description: z.string().optional(),
+    // Optional eat-at planner: each step is timed backwards from when you want to eat.
+    // `before` = minutes before eating; `when` = fixed label instead (e.g. "Night before").
+    plan: z.array(z.object({
+      label: z.string(),
+      before: z.number().int().nonnegative().optional(),
+      when: z.string().optional(),
+    })).optional(),
   }),
 });
 

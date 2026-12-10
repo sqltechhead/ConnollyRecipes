@@ -37,127 +37,216 @@ const featuredCandidates = sorted
   }));
 
 const featured = sorted.find(r => r.data.image) ?? sorted[0];
-const DEFAULT_SHOW = 9;
+
+const countIn = (slug: string) => all.filter(r => r.data.category === slug).length;
+
+const houses = [
+  {
+    id: 'smokehouse',
+    eyebrow: 'The Smokehouse',
+    title: 'Kamado, Weber & plancha.',
+    cats: [
+      { name: 'Smoking', slug: 'smoking' },
+      { name: 'Rubs',    slug: 'rubs' },
+      { name: 'Sauces',  slug: 'sauces' },
+    ],
+    footer: { text: 'New to smoking? Start with the basics', href: `${base}recipes/smoking/gettingstartedwithsmokingmeat`, cta: 'Read →' },
+  },
+  {
+    id: 'bakehouse',
+    eyebrow: 'The Bakehouse',
+    title: 'Laminated, proved & iced.',
+    cats: [
+      { name: 'Cakes',      slug: 'cakes' },
+      { name: 'Breads',     slug: 'breads' },
+      { name: 'Tray Bakes', slug: 'traybakes' },
+    ],
+    footer: { text: 'The croissant collection — dough, croissants & pain au chocolat', href: `${base}recipes/baking/croissantdough`, cta: 'Bake →' },
+  },
+];
+
+// Seasonal band: shown client-side in November and December only
+const christmasPlan = all.find(r => r.slug === 'cooking/christmasplan');
+const christmasDishes = ['cooking/turkey', 'cooking/sausagemeatstuffing', 'cooking/pigsinblankets', 'cooking/honeyglazedcarrotandparsnips', 'cooking/yorkshirepuddings']
+  .map(slug => all.find(r => r.slug === slug))
+  .filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+// Planner teaser: first recipe that has an eat-at plan
+const plannerRecipe = all.find(r => (r.data.plan?.length ?? 0) > 0);
 ---
 
 <BaseLayout title="Home">
 
-  <!-- Hero spotlight -->
-  {featured && (
-    <section
-      id="hero-section"
-      class="mb-12 fade-up"
-      data-candidates={JSON.stringify(featuredCandidates)}
-      data-base={base}
-    >
-      <a
-        id="hero-link"
-        href={`${base}recipes/${featured.slug}`}
-        class="group relative block w-full rounded-2xl overflow-hidden shadow-xl border border-tan-200 dark:border-brown-700"
-        style="min-height: 280px; transition: opacity 0.4s ease;"
+  <!-- Hero: headline + search, rotating featured recipe -->
+  <section class="mb-14 grid gap-10 lg:grid-cols-[1.1fr_1fr] items-center">
+    <div class="fade-up flex flex-col gap-6">
+      <p class="text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-terracotta-600 dark:text-ember-400">Smoking · Baking · Cooking</p>
+      <h1 class="font-serif text-5xl sm:text-7xl font-extrabold leading-[0.95] tracking-tight text-brown-900 dark:text-cream-100">Low, slow &amp; made at home.</h1>
+      <p class="text-lg sm:text-xl leading-relaxed text-brown-600 dark:text-cream-300 max-w-xl">{all.length} family recipes from the Connolly kitchen and BBQ shack.</p>
+
+      <div class="flex gap-3 items-center max-w-xl">
+        <div class="relative flex-1">
+          <label for="search" class="sr-only">Search recipes</label>
+          <svg class="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-brown-400 dark:text-cream-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search brisket, brownies, Yorkshires…"
+            class="w-full h-14 pl-12 pr-20 rounded-full border border-tan-200 dark:border-charcoal-600 bg-cream-50 dark:bg-charcoal-800 text-brown-900 dark:text-cream-100 placeholder-brown-400 dark:placeholder-cream-300/60 focus:outline-none focus:border-terracotta-400 dark:focus:border-ember-500 text-base transition-colors"
+          />
+          <span id="search-count" class="absolute right-5 top-1/2 -translate-y-1/2 text-xs text-brown-400 dark:text-cream-300 hidden"></span>
+        </div>
+        <button
+          id="fav-filter"
+          aria-label="Show favourites"
+          class="flex-shrink-0 flex items-center justify-center w-14 h-14 rounded-full border border-tan-200 dark:border-charcoal-600 bg-cream-50 dark:bg-charcoal-800 text-brown-600 dark:text-cream-200 hover:border-terracotta-400 dark:hover:border-ember-500 transition-colors"
+        >
+          <svg id="fav-filter-heart-empty" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <svg id="fav-filter-heart-filled" class="w-5 h-5 text-ember-500 hidden" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {featured && (
+      <div
+        id="hero-section"
+        class="fade-up"
+        data-delay="1"
+        data-candidates={JSON.stringify(featuredCandidates)}
+        data-base={base}
       >
-        {featured.data.image ? (
-          <>
+        <a
+          id="hero-link"
+          href={`${base}recipes/${featured.slug}`}
+          class="group relative block w-full aspect-[4/4.2] rounded-[1.75rem] overflow-hidden bg-charcoal-800"
+          style="transition: opacity 0.4s ease;"
+        >
+          {featured.data.image ? (
             <img
               id="hero-img"
               src={`${base}${featured.data.image}`}
               alt={featured.data.title}
               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-brown-950/90 via-brown-950/40 to-transparent"></div>
-          </>
-        ) : (
-          <div class="absolute inset-0 flex items-center justify-center text-8xl" style="background: linear-gradient(135deg, #2c1810 0%, #8b4513 100%);">
-            {categoryEmoji[featured.data.category] ?? '🍽️'}
+          ) : (
+            <div class="absolute inset-0 flex items-center justify-center text-8xl">{categoryEmoji[featured.data.category] ?? '🍽️'}</div>
+          )}
+          <div class="absolute left-4 right-4 bottom-4 sm:left-6 sm:right-6 sm:bottom-6 flex items-center gap-4 rounded-2xl bg-charcoal-900/90 backdrop-blur border border-charcoal-600 p-5">
+            <div class="flex-1 min-w-0">
+              <p class="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-butter-400 mb-1">Featured recipe</p>
+              <h2 id="hero-title" class="font-serif text-2xl sm:text-3xl font-bold text-cream-100 leading-tight truncate">{featured.data.title}</h2>
+              <p id="hero-desc" class="text-sm text-cream-300 line-clamp-1 mt-1">{featured.data.description ?? ''}</p>
+            </div>
+            <span class="hidden sm:flex flex-shrink-0 items-center h-12 px-5 rounded-full bg-ember-500 text-charcoal-950 font-semibold group-hover:bg-ember-400 transition-colors">View recipe →</span>
+          </div>
+        </a>
+
+        {featuredCandidates.length > 1 && (
+          <div class="flex justify-center items-center gap-2 mt-4">
+            {featuredCandidates.map((_, i) => (
+              <button
+                class:list={[
+                  'hero-dot rounded-full transition-all duration-300 cursor-pointer',
+                  i === 0
+                    ? 'w-5 h-2 bg-ember-500'
+                    : 'w-2 h-2 bg-tan-200 dark:bg-charcoal-600 hover:bg-ember-400'
+                ]}
+                data-idx={String(i)}
+                aria-label={`Show featured recipe ${i + 1}`}
+              />
+            ))}
           </div>
         )}
-        <div class="relative flex flex-col justify-end h-full p-6 sm:p-8" style="min-height: 280px;">
-          <span class="inline-block text-xs font-semibold uppercase tracking-widest text-terracotta-300 mb-2">Featured recipe</span>
-          <h2 id="hero-title" class="font-serif text-3xl sm:text-4xl font-bold text-cream-100 leading-tight mb-2 group-hover:text-terracotta-200 transition-colors">
-            {featured.data.title}
-          </h2>
-          {featured.data.description && (
-            <p id="hero-desc" class="text-cream-200 text-sm sm:text-base max-w-xl line-clamp-2 opacity-90">{featured.data.description}</p>
-          )}
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-300 group-hover:gap-3 transition-all">
-            View recipe <span>→</span>
-          </span>
-        </div>
-      </a>
-
-      <!-- Rotation dots (only shown when there are multiple candidates) -->
-      {featuredCandidates.length > 1 && (
-        <div class="flex justify-center items-center gap-2 mt-3">
-          {featuredCandidates.map((_, i) => (
-            <button
-              class:list={[
-                'hero-dot rounded-full transition-all duration-300 cursor-pointer',
-                i === 0
-                  ? 'w-5 h-2 bg-terracotta-500'
-                  : 'w-2 h-2 bg-tan-200 dark:bg-brown-700 hover:bg-terracotta-300'
-              ]}
-              data-idx={String(i)}
-              aria-label={`Show featured recipe ${i + 1}`}
-            />
-          ))}
-        </div>
-      )}
-    </section>
-  )}
-
-  <!-- Search + Favourites filter -->
-  <section class="mb-10 fade-up" data-delay="1">
-    <div class="flex gap-3 items-center">
-      <div class="relative flex-1">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brown-400 dark:text-cream-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
-        </svg>
-        <input
-          id="search"
-          type="search"
-          placeholder={`Search ${all.length} recipes…`}
-          class="w-full pl-12 pr-10 py-3.5 rounded-xl border-2 border-tan-200 dark:border-brown-700 bg-cream-50 dark:bg-brown-900 text-brown-900 dark:text-cream-100 placeholder-brown-400 dark:placeholder-cream-300 focus:outline-none focus:border-terracotta-400 dark:focus:border-terracotta-500 text-base transition-colors"
-        />
-        <span id="search-count" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-brown-400 dark:text-cream-300 hidden"></span>
       </div>
-      <button
-        id="fav-filter"
-        aria-label="Show favourites"
-        class="flex-shrink-0 flex items-center gap-2 px-4 py-3.5 rounded-xl border-2 border-tan-200 dark:border-brown-700 bg-cream-50 dark:bg-brown-900 text-brown-600 dark:text-cream-200 hover:border-terracotta-400 dark:hover:border-terracotta-500 transition-colors text-sm font-medium"
-      >
-        <svg id="fav-filter-heart-empty" class="w-5 h-5 text-brown-400 dark:text-cream-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-        </svg>
-        <svg id="fav-filter-heart-filled" class="w-5 h-5 text-terracotta-500 hidden" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-        </svg>
-        <span class="hidden sm:inline">Favourites</span>
-      </button>
-    </div>
+    )}
   </section>
 
-  <!-- Category grid -->
-  <section id="cat-section" class="mb-14">
-    <h2 class="font-serif text-2xl text-brown-800 dark:text-cream-100 mb-5 fade-up" data-delay="2">Browse by category</h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      {categories.map(({ name, slug, emoji, desc }, i) => (
-        <a
-          href={`${base}${slug}`}
-          class="fade-up flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-tan-200 dark:border-brown-700 bg-cream-50 dark:bg-brown-900 hover:border-terracotta-400 hover:bg-terracotta-100 dark:hover:bg-brown-800 transition-all duration-200 group text-center"
-          data-delay={String(i + 1)}
-        >
-          <span class="text-3xl">{emoji}</span>
-          <span class="font-serif font-semibold text-brown-900 dark:text-cream-100 group-hover:text-terracotta-700 dark:group-hover:text-terracotta-300 transition-colors">{name}</span>
-          <span class="text-xs text-brown-500 dark:text-cream-300 leading-tight hidden sm:block">{desc}</span>
-        </a>
-      ))}
-    </div>
-  </section>
+  <div id="cat-section">
+
+    <!-- Seasonal: Christmas plan (Nov–Dec only, toggled client-side) -->
+    {christmasPlan && (
+      <section id="christmas-band" class="hidden mb-14 rounded-[1.75rem] bg-pine-800 text-cream-100 p-8 sm:p-12">
+        <div class="grid gap-10 lg:grid-cols-[1fr_1.2fr] items-center">
+          <div class="flex flex-col gap-4">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-butter-400">Christmas Day, sorted</p>
+            <h2 class="font-serif text-4xl sm:text-5xl font-extrabold leading-none tracking-tight">Every dish, every timing, one plan.</h2>
+            <p class="text-pine-200 leading-relaxed">Prep ahead, print the timings and spend the day with family instead of the oven.</p>
+            <a href={`${base}recipes/${christmasPlan.slug}`} class="self-start mt-2 inline-flex items-center h-12 px-6 rounded-full bg-butter-400 text-charcoal-950 font-semibold hover:opacity-90 transition-opacity">Open the Christmas plan</a>
+          </div>
+          <ol class="list-none m-0 p-4 sm:p-6 rounded-2xl bg-pine-900 flex flex-col">
+            {christmasDishes.map((r, i) => (
+              <li class:list={['flex items-center gap-4 py-3', i < christmasDishes.length - 1 && 'border-b border-white/10']}>
+                <span class="w-7 h-7 flex-shrink-0 rounded-full border-2 border-butter-400/70 text-butter-400 text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                <a href={`${base}recipes/${r.slug}`} class="flex-1 text-cream-100 hover:text-butter-400 transition-colors">{r.data.title}</a>
+                <span class="text-pine-200 text-sm" aria-hidden="true">→</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+
+    <!-- Smokehouse & Bakehouse -->
+    <section class="mb-14 grid gap-6 lg:grid-cols-2">
+      {houses.map((h, hi) => {
+        const smoke = h.id === 'smokehouse';
+        return (
+          <div
+            id={h.id}
+            class:list={[
+              'fade-up rounded-[1.75rem] p-8 sm:p-10 flex flex-col gap-6',
+              smoke ? 'bg-charcoal-950 text-cream-100 border border-charcoal-700' : 'bg-cream-200 text-brown-900 dark:bg-cream-200',
+            ]}
+            data-delay={String(hi + 1)}
+          >
+            <div class:list={['flex items-center gap-3', smoke ? 'text-ember-500' : 'text-terracotta-700']}>
+              {smoke ? (
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.3 1.6 1.4 2.8 2.5 2.8z"/></svg>
+              ) : (
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3"/></svg>
+              )}
+              <span class="text-xs font-semibold uppercase tracking-[0.2em]">{h.eyebrow}</span>
+            </div>
+            <h2 class="font-serif text-4xl sm:text-5xl font-extrabold leading-none tracking-tight">{h.title}</h2>
+            <div class="grid grid-cols-3 gap-3">
+              {h.cats.map(c => (
+                <a
+                  href={`${base}${c.slug}`}
+                  class:list={['rounded-2xl p-4 sm:p-5 transition-colors', smoke ? 'bg-charcoal-800 hover:bg-charcoal-700' : 'bg-white hover:bg-cream-50']}
+                >
+                  <span class="block font-semibold text-base sm:text-lg">{c.name}</span>
+                  <span class:list={['text-sm', smoke ? 'text-cream-300' : 'text-brown-600']}>{countIn(c.slug)} recipes</span>
+                </a>
+              ))}
+            </div>
+            <a href={h.footer.href} class:list={['flex items-center gap-4 pt-5 border-t', smoke ? 'border-charcoal-700' : 'border-tan-200']}>
+              <span class="flex-1">{h.footer.text}</span>
+              <span class:list={['font-semibold', smoke ? 'text-ember-400' : 'text-terracotta-700']}>{h.footer.cta}</span>
+            </a>
+          </div>
+        );
+      })}
+    </section>
+
+    <!-- Everyday cooking strip -->
+    <a href={`${base}cooking`} class="fade-up mb-14 flex flex-wrap items-center gap-4 rounded-[1.75rem] border border-tan-200 dark:border-charcoal-600 px-8 py-6 hover:border-terracotta-400 dark:hover:border-ember-500 transition-colors">
+      <span class="font-serif text-2xl font-bold text-brown-900 dark:text-cream-100">Everyday cooking</span>
+      <span class="text-brown-600 dark:text-cream-300 flex-1">{countIn('cooking')} recipes — Sunday roasts, sides and the Christmas plan</span>
+      <span class="font-semibold text-terracotta-600 dark:text-ember-400">Browse →</span>
+    </a>
+
+  </div>
 
   <!-- Recipe grid -->
   <section id="recipe-section">
     <div class="flex items-baseline justify-between mb-5">
-      <h2 id="section-title" class="font-serif text-2xl text-brown-800 dark:text-cream-100">Latest recipes</h2>
+      <h2 id="section-title" class="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-brown-900 dark:text-cream-100">Fresh from the kitchen</h2>
       <span class="text-sm text-brown-500 dark:text-cream-300">{all.length} recipes total</span>
     </div>
 
@@ -185,82 +274,102 @@ const DEFAULT_SHOW = 9;
     </p>
   </section>
 
+  {plannerRecipe && (
+    <section class="mt-16 rounded-[1.75rem] bg-ember-500 text-charcoal-950 p-8 sm:p-12 flex flex-wrap items-center gap-8">
+      <div class="flex-1 min-w-[16rem]">
+        <h2 class="font-serif text-3xl sm:text-5xl font-extrabold leading-none tracking-tight mb-3">Tell it when you're eating. It tells you when to light the fire.</h2>
+        <p class="text-lg leading-relaxed">Recipes with an eat-at planner work backwards through the smoke, the wrap and the rest.</p>
+      </div>
+      <a href={`${base}recipes/${plannerRecipe.slug}#planner`} class="inline-flex items-center h-14 px-7 rounded-full bg-charcoal-950 text-cream-100 font-semibold hover:bg-charcoal-800 transition-colors">Try it on {plannerRecipe.data.title} →</a>
+    </section>
+  )}
+
 </BaseLayout>
 
 <script>
   const DEFAULT_SHOW = 9;
 
-  // ── Search + Favourites ─────────────────────────────────────────────────────
-  const input        = document.getElementById('search') as HTMLInputElement;
-  const cards        = document.querySelectorAll<HTMLElement>('.recipe-card');
-  const catSection   = document.getElementById('cat-section');
-  const sectionTitle = document.getElementById('section-title');
-  const searchCount  = document.getElementById('search-count');
-  const noResults    = document.getElementById('no-results');
-  const noFavs       = document.getElementById('no-favourites');
-  const favFilter    = document.getElementById('fav-filter');
-  const favEmpty     = document.getElementById('fav-filter-heart-empty');
-  const favFilled    = document.getElementById('fav-filter-heart-filled');
+  // ── Search + Favourites (re-initialised on every View Transitions navigation) ──
+  function initSearch() {
+    const input        = document.getElementById('search') as HTMLInputElement;
+    const cards        = document.querySelectorAll<HTMLElement>('.recipe-card');
+    const catSection   = document.getElementById('cat-section');
+    const sectionTitle = document.getElementById('section-title');
+    const searchCount  = document.getElementById('search-count');
+    const noResults    = document.getElementById('no-results');
+    const noFavs       = document.getElementById('no-favourites');
+    const favFilter    = document.getElementById('fav-filter') as HTMLElement | null;
+    const favEmpty     = document.getElementById('fav-filter-heart-empty');
+    const favFilled    = document.getElementById('fav-filter-heart-filled');
 
-  let favMode = false;
+    let favMode = false;
 
-  cards.forEach((card, i) => { if (i >= DEFAULT_SHOW) card.classList.add('hidden'); });
+    cards.forEach((card, i) => { if (i >= DEFAULT_SHOW) card.classList.add('hidden'); });
 
-  function showDefault() {
-    catSection?.classList.remove('hidden');
-    if (sectionTitle) sectionTitle.textContent = 'Latest recipes';
-    if (searchCount) { searchCount.textContent = ''; searchCount.classList.add('hidden'); }
-    noResults?.classList.add('hidden');
-    noFavs?.classList.add('hidden');
-    cards.forEach((card, i) => card.classList.toggle('hidden', i >= DEFAULT_SHOW));
+    function showDefault() {
+      catSection?.classList.remove('hidden');
+      if (sectionTitle) sectionTitle.textContent = 'Fresh from the kitchen';
+      if (searchCount) { searchCount.textContent = ''; searchCount.classList.add('hidden'); }
+      noResults?.classList.add('hidden');
+      noFavs?.classList.add('hidden');
+      cards.forEach((card, i) => card.classList.toggle('hidden', i >= DEFAULT_SHOW));
+    }
+
+    input?.addEventListener('input', () => {
+      const q = input.value.toLowerCase().trim();
+      if (favMode) {
+        favMode = false;
+        favEmpty?.classList.remove('hidden');
+        favFilled?.classList.add('hidden');
+        favFilter?.classList.remove('border-terracotta-400');
+      }
+      if (!q) { showDefault(); return; }
+      catSection?.classList.add('hidden');
+      if (sectionTitle) sectionTitle.textContent = 'Search results';
+      let count = 0;
+      cards.forEach(card => {
+        const match = (card.dataset.search ?? '').includes(q);
+        card.classList.toggle('hidden', !match);
+        if (match) { card.classList.add('visible'); count++; }
+      });
+      if (searchCount) {
+        searchCount.textContent = count > 0 ? `${count} found` : '';
+        searchCount.classList.toggle('hidden', count === 0);
+      }
+      noResults?.classList.toggle('hidden', count > 0);
+      noFavs?.classList.add('hidden');
+    });
+
+    favFilter?.addEventListener('click', () => {
+      favMode = !favMode;
+      favEmpty?.classList.toggle('hidden', favMode);
+      favFilled?.classList.toggle('hidden', !favMode);
+      favFilter?.classList.toggle('border-terracotta-400', favMode);
+      favFilter?.classList.toggle('dark:border-ember-500', favMode);
+      if (input) input.value = '';
+      if (searchCount) { searchCount.textContent = ''; searchCount.classList.add('hidden'); }
+      if (!favMode) { showDefault(); return; }
+      const favs = JSON.parse(localStorage.getItem('fav-recipes') ?? '[]') as string[];
+      catSection?.classList.add('hidden');
+      if (sectionTitle) sectionTitle.textContent = 'Favourites';
+      let count = 0;
+      cards.forEach(card => {
+        const match = favs.includes(card.dataset.slug ?? '');
+        card.classList.toggle('hidden', !match);
+        if (match) { card.classList.add('visible'); count++; }
+      });
+      noFavs?.classList.toggle('hidden', count > 0);
+      noResults?.classList.add('hidden');
+    });
   }
 
-  input?.addEventListener('input', () => {
-    const q = input.value.toLowerCase().trim();
-    if (favMode) {
-      favMode = false;
-      favEmpty?.classList.remove('hidden');
-      favFilled?.classList.add('hidden');
-      favFilter?.classList.remove('border-terracotta-400');
-    }
-    if (!q) { showDefault(); return; }
-    catSection?.classList.add('hidden');
-    if (sectionTitle) sectionTitle.textContent = 'Search results';
-    let count = 0;
-    cards.forEach(card => {
-      const match = (card.dataset.search ?? '').includes(q);
-      card.classList.toggle('hidden', !match);
-      if (match) { card.classList.add('visible'); count++; }
-    });
-    if (searchCount) {
-      searchCount.textContent = count > 0 ? `${count} found` : '';
-      searchCount.classList.toggle('hidden', count === 0);
-    }
-    noResults?.classList.toggle('hidden', count > 0);
-    noFavs?.classList.add('hidden');
-  });
+  // ── Seasonal Christmas band ─────────────────────────────────────────────────
+  function initSeasonal() {
+    const month = new Date().getMonth(); // 10 = Nov, 11 = Dec
+    document.getElementById('christmas-band')?.classList.toggle('hidden', month < 10);
+  }
 
-  favFilter?.addEventListener('click', () => {
-    favMode = !favMode;
-    favEmpty?.classList.toggle('hidden', favMode);
-    favFilled?.classList.toggle('hidden', !favMode);
-    favFilter.classList.toggle('border-terracotta-400', favMode);
-    favFilter.classList.toggle('dark:border-terracotta-500', favMode);
-    if (input) input.value = '';
-    if (searchCount) { searchCount.textContent = ''; searchCount.classList.add('hidden'); }
-    if (!favMode) { showDefault(); return; }
-    const favs = JSON.parse(localStorage.getItem('fav-recipes') ?? '[]') as string[];
-    catSection?.classList.add('hidden');
-    if (sectionTitle) sectionTitle.textContent = 'Favourites';
-    let count = 0;
-    cards.forEach(card => {
-      const match = favs.includes(card.dataset.slug ?? '');
-      card.classList.toggle('hidden', !match);
-      if (match) { card.classList.add('visible'); count++; }
-    });
-    noFavs?.classList.toggle('hidden', count > 0);
-    noResults?.classList.add('hidden');
-  });
+  document.addEventListener('astro:page-load', () => { initSearch(); initSeasonal(); });
 
   // ── Featured hero rotation ──────────────────────────────────────────────────
   let rotateTimer: ReturnType<typeof setInterval> | null = null;
@@ -286,10 +395,10 @@ const DEFAULT_SHOW = 9;
     function setActiveDot(active: number) {
       dots.forEach((dot, i) => {
         dot.classList.toggle('w-5',             i === active);
-        dot.classList.toggle('bg-terracotta-500', i === active);
+        dot.classList.toggle('bg-ember-500', i === active);
         dot.classList.toggle('w-2',             i !== active);
         dot.classList.toggle('bg-tan-200',      i !== active);
-        dot.classList.toggle('dark:bg-brown-700', i !== active);
+        dot.classList.toggle('dark:bg-charcoal-600', i !== active);
       });
     }
 

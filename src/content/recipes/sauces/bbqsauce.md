@@ -2,10 +2,11 @@
 title: "BBQ Sauce"
 date: 2023-09-24
 category: sauces
-tags: ["Sauces"]
+tags: ["Sauces", "Pizza"]
+image: assets/images/BBQSauce.jpg
 servings: 4
 cookTime: "25 minutes"
-description: "A thick, glossy BBQ sauce with smoked paprika, tomato purée and treacle for depth."
+description: "A thick, glossy BBQ sauce with smoked paprika, tomato purée and treacle for depth. Great on smoked meats and perfect as the base for a BBQ pizza."
 ---
 
 ## Ingredients
@@ -31,3 +32,5 @@ description: "A thick, glossy BBQ sauce with smoked paprika, tomato purée and t
 5. Leave to cool a little before using. It thickens further as it cools.
 
 > For pulled pork and burnt ends, brush or stir the sauce in near the end of the cook so the sugar doesn't burn.
+
+> This is also perfect for BBQ-based pizza. Use it in place of tomato sauce, spreading a thin layer over the base before adding your toppings.

@@ -1,5 +1,9 @@
 import typography from '@tailwindcss/typography';
 
+// Colours are CSS variables (see src/styles/global.css) so the light "sticker book"
+// and dark "after hours" themes swap in one place.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{astro,html,js,ts,md,mdx}'],
@@ -7,96 +11,53 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: {
-          50: '#fefcf8',
-          100: '#faf7f2',
-          200: '#f5eddf',
-          300: '#ecd9c0',
-        },
-        brown: {
-          950: '#1a0d05',
-          900: '#2c1810',
-          800: '#4a2c1a',
-          700: '#6b3a22',
-          600: '#8b4513',
-        },
-        terracotta: {
-          900: '#7c2d0a',
-          700: '#b84014',
-          600: '#c1440e',
-          500: '#d4572a',
-          400: '#e06b40',
-          200: '#f5c4b0',
-          100: '#fde8df',
-        },
-        sage: {
-          700: '#3d5229',
-          600: '#4a6233',
-          500: '#5c6e44',
-          300: '#9aad7d',
-          100: '#e4ecda',
-        },
-        tan: {
-          200: '#e8d5b7',
-          100: '#f2e8d5',
-        },
-        ember: {
-          600: '#e2602c',
-          500: '#ff7a45',
-          400: '#ff8a57',
-          300: '#ffb08c',
-        },
-        charcoal: {
-          950: '#0f0c0a',
-          900: '#171310',
-          800: '#211b16',
-          700: '#2e2620',
-          600: '#3a3029',
-        },
-        pine: {
-          900: '#1a2618',
-          800: '#22301f',
-          200: '#d4ddcf',
-        },
-        butter: {
-          400: '#f2c14e',
-        },
-        amber: {
-          600: '#b45309',
-          100: '#fef3c7',
-        },
+        paper: v('paper'),
+        card: v('card'),
+        ink: v('ink'),
+        ink2: v('ink-2'),
+        muted: v('muted'),
+        line: v('line'),
+        soft: v('soft'),
+        // Category sticker colours (same in both themes)
+        smoking: '#ff6b35',
+        cakes: '#ff8fb8',
+        traybakes: '#ffb347',
+        breads: '#f2c46d',
+        cooking: '#6fa8ff',
+        rubs: '#e6452e',
+        sauces: '#7cc67a',
+        tomato: '#e6452e',
+        mustard: '#f5c242',
       },
       fontFamily: {
-        serif: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        serif: ['"Fraunces Variable"', 'Georgia', 'serif'],
+        sans: ['Nunito', 'system-ui', 'sans-serif'],
       },
-      typography: (theme) => ({
-        stone: {
+      boxShadow: {
+        sticker: '3px 4px 0 rgb(var(--line) / 1)',
+        'sticker-lg': '5px 6px 0 rgb(var(--line) / 1)',
+        lift: '0 18px 30px -18px rgb(var(--shadow) / 0.55)',
+      },
+      borderRadius: {
+        blob: '1.4rem 1.1rem 1.5rem 1rem',
+      },
+      typography: () => ({
+        sticker: {
           css: {
-            '--tw-prose-body': theme('colors.brown.800'),
-            '--tw-prose-headings': theme('colors.brown.900'),
-            '--tw-prose-bold': theme('colors.brown.900'),
-            '--tw-prose-links': theme('colors.terracotta.600'),
-            '--tw-prose-counters': theme('colors.brown.600'),
-            '--tw-prose-bullets': theme('colors.terracotta.500'),
-            '--tw-prose-hr': theme('colors.tan.200'),
-            '--tw-prose-quotes': theme('colors.brown.700'),
-            '--tw-prose-quote-borders': theme('colors.terracotta.400'),
-            '--tw-prose-captions': theme('colors.brown.600'),
-            '--tw-prose-code': theme('colors.brown.900'),
-            '--tw-prose-pre-bg': theme('colors.cream.200'),
-            h2: {
-              fontFamily: theme('fontFamily.serif').join(', '),
-              borderBottom: `1px solid ${theme('colors.tan.200')}`,
-              paddingBottom: theme('spacing.2'),
-            },
-            h3: {
-              fontFamily: theme('fontFamily.serif').join(', '),
-            },
-            'input[type="checkbox"]': {
-              accentColor: theme('colors.terracotta.600'),
-              marginRight: theme('spacing.2'),
-            },
+            '--tw-prose-body': 'rgb(var(--ink-2))',
+            '--tw-prose-headings': 'rgb(var(--ink))',
+            '--tw-prose-bold': 'rgb(var(--ink))',
+            '--tw-prose-links': 'rgb(var(--ink))',
+            '--tw-prose-counters': 'rgb(var(--ink))',
+            '--tw-prose-bullets': '#e6452e',
+            '--tw-prose-hr': 'rgb(var(--soft))',
+            '--tw-prose-quotes': 'rgb(var(--ink-2))',
+            '--tw-prose-quote-borders': '#f5c242',
+            '--tw-prose-captions': 'rgb(var(--muted))',
+            '--tw-prose-code': 'rgb(var(--ink))',
+            '--tw-prose-pre-bg': 'rgb(var(--card))',
+            '--tw-prose-th-borders': 'rgb(var(--line))',
+            '--tw-prose-td-borders': 'rgb(var(--soft))',
           },
         },
       }),

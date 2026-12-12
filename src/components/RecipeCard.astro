@@ -1,4 +1,6 @@
 ---
+import { meta, stickerSvg } from '../lib/categories';
+
 interface Props {
   title: string;
   slug: string;
@@ -9,71 +11,62 @@ interface Props {
   description?: string;
   tags?: string[];
   delay?: number;
+  /** Index in the grid, used to vary tilt and tape */
+  index?: number;
 }
 
-const { title, slug, category, date, image, cookTime, description, tags, delay } = Astro.props;
+const { title, slug, category, date, image, cookTime, description, tags, delay, index = 0 } = Astro.props;
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
-
-const categoryConfig: Record<string, { badge: string; darkBadge: string; placeholder: string; label: string }> = {
-  smoking:   { badge: 'bg-terracotta-100 text-terracotta-900', darkBadge: 'dark:bg-charcoal-700 dark:text-ember-400', placeholder: '🥩', label: 'Smoking'    },
-  cakes:     { badge: 'bg-sage-100 text-sage-700',             darkBadge: 'dark:bg-charcoal-700 dark:text-sage-300',       placeholder: '🎂', label: 'Cakes'      },
-  traybakes: { badge: 'bg-sage-100 text-sage-600',             darkBadge: 'dark:bg-charcoal-700 dark:text-sage-300',       placeholder: '🍫', label: 'Tray Bakes' },
-  breads:    { badge: 'bg-tan-100 text-brown-600',             darkBadge: 'dark:bg-charcoal-700 dark:text-cream-200',      placeholder: '🍞', label: 'Breads'     },
-  cooking:   { badge: 'bg-tan-100 text-brown-700',             darkBadge: 'dark:bg-charcoal-700 dark:text-cream-200',      placeholder: '🍳', label: 'Cooking'    },
-  rubs:      { badge: 'bg-amber-100 text-amber-600',           darkBadge: 'dark:bg-charcoal-700 dark:text-butter-400',      placeholder: '🧂', label: 'Rubs'       },
-  sauces:    { badge: 'bg-terracotta-100 text-terracotta-700', darkBadge: 'dark:bg-charcoal-700 dark:text-ember-400', placeholder: '🫙', label: 'Sauces'     },
-};
-
-const cfg = categoryConfig[category] ?? categoryConfig.cooking;
+const cat = meta(category);
 const searchText = [title, description ?? '', category, ...(tags ?? [])].join(' ').toLowerCase();
+const tilt = ['tilt-1', 'tilt-2', 'tilt-3', 'tilt-4'][index % 4];
+const tape = ['', 'tape-pink', 'tape-green', 'tape-blue'][(index + 1) % 4];
+const tapeSide = index % 2 === 0 ? '-left-3 rotate-[-28deg]' : '-right-3 rotate-[24deg]';
 ---
 
 <a
   href={`${base}recipes/${slug}`}
-  class="recipe-card fade-up group flex flex-col bg-cream-50 dark:bg-charcoal-800 rounded-xl overflow-hidden border border-tan-200 dark:border-charcoal-600 hover:border-terracotta-400 dark:hover:border-terracotta-500 hover:shadow-lg dark:hover:shadow-black/50 transition-all duration-200"
+  class:list={['recipe-card fade-up group relative flex flex-col index-card', tilt]}
   data-search={searchText}
   data-slug={slug}
+  data-category={category}
   data-delay={delay}
 >
-  <!-- Image / placeholder -->
-  <div class="relative aspect-[4/3] overflow-hidden bg-cream-200 dark:bg-charcoal-700 flex-shrink-0">
-    {image
-      ? <img src={`${base}${image}`} alt={title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-      : <div class="w-full h-full flex items-center justify-center text-6xl">{cfg.placeholder}</div>
-    }
-    <!-- Favourite button -->
+  <span class:list={['tape -top-2.5', tape, tapeSide]} aria-hidden="true"></span>
+
+  <!-- Photo, or the category sticker on a coloured field -->
+  <div class="relative m-3 mb-0 aspect-[4/3] overflow-hidden rounded-[1rem_0.8rem_1.1rem_0.7rem] border-[2.5px] border-line" style={image ? '' : `background:${cat.colour}`}>
+    {image ? (
+      <img src={`${base}${image}`} alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+    ) : (
+      <div class="w-full h-full grid place-items-center relative">
+        <span class="absolute inset-0 opacity-25" style="background-image:radial-gradient(#2b1d16 1.2px,transparent 1.4px);background-size:14px 14px" aria-hidden="true"></span>
+        <span class="relative rotate-[-8deg] group-hover:rotate-6 group-hover:scale-110 transition-transform duration-300" set:html={stickerSvg(category, 120)} />
+      </div>
+    )}
     <button
-      class="fav-btn absolute top-2 right-2 p-1.5 rounded-full bg-white/80 dark:bg-charcoal-900/80 backdrop-blur-sm shadow-md hover:scale-110 transition-transform text-brown-400 dark:text-cream-300"
+      class="fav-btn absolute top-2 right-2 w-9 h-9 grid place-items-center rounded-full bg-card border-2 border-line text-ink shadow-[2px_2px_0_rgb(var(--line))]"
       data-slug={slug}
-      aria-label="Favourite this recipe"
+      aria-label={`Favourite ${title}`}
+      aria-pressed="false"
     >
-      <svg class="fav-heart-empty w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-      </svg>
-      <svg class="fav-heart-filled w-4 h-4 hidden text-terracotta-500" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-      </svg>
+      <svg class="fav-heart-empty w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.3 6.3a4.5 4.5 0 0 0 0 6.4l7.7 7.7 7.7-7.7a4.5 4.5 0 0 0-6.4-6.4L12 7.6l-1.3-1.3a4.5 4.5 0 0 0-6.4 0Z" /></svg>
+      <svg class="fav-heart-filled w-4 h-4 hidden text-tomato" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 6.3a4.5 4.5 0 0 0 0 6.4l7.7 7.7 7.7-7.7a4.5 4.5 0 0 0-6.4-6.4L12 7.6l-1.3-1.3a4.5 4.5 0 0 0-6.4 0Z" /></svg>
     </button>
+    <span class="card-made absolute left-2 bottom-2 -rotate-12 px-2 py-0.5 text-[0.7rem] font-black uppercase tracking-wider text-tomato bg-card/90 border-2 border-tomato rounded-md" data-slug={slug} hidden></span>
   </div>
 
-  <!-- Content -->
-  <div class="p-4 flex flex-col flex-1">
-    <div class="flex items-center justify-between mb-2">
-      <span class:list={['text-xs font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wide', cfg.badge, cfg.darkBadge]}>{cfg.label}</span>
-      {cookTime && <span class="text-xs text-brown-500 dark:text-cream-300">⏱ {cookTime}</span>}
+  <div class="px-4 pt-3 pb-4 flex flex-col flex-1 gap-2">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="price-tag -rotate-2" style={`background:${cat.colour}`}>{cat.label}</span>
+      {cookTime && <span class="price-tag rotate-1 bg-card !text-ink">⏱ {cookTime}</span>}
     </div>
-    <h3 class="font-serif text-lg font-semibold text-brown-900 dark:text-cream-100 group-hover:text-terracotta-600 dark:group-hover:text-ember-400 transition-colors leading-snug">
-      {title}
-    </h3>
-    {description && (
-      <p class="mt-1.5 text-sm text-brown-600 dark:text-cream-300 line-clamp-2 flex-1">{description}</p>
-    )}
-    <div class="mt-3 flex items-center justify-between">
-      <p class="text-xs text-brown-400 dark:text-cream-300 opacity-70">
-        {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-      </p>
-      <div class="card-rating text-yellow-400 text-xs leading-none tracking-tighter" data-slug={slug} style="display:none"></div>
+    <h3 class="font-serif text-[1.35rem] font-extrabold leading-tight text-ink group-hover:text-tomato transition-colors">{title}</h3>
+    {description && <p class="text-[0.92rem] text-ink2 line-clamp-2 flex-1">{description}</p>}
+    <div class="mt-auto flex items-center justify-between pt-1">
+      <p class="text-xs font-bold text-muted">{date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+      <div class="card-rating text-mustard text-sm leading-none tracking-tighter" data-slug={slug} style="display:none"></div>
     </div>
   </div>
 </a>

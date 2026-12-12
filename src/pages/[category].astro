@@ -1,73 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RecipeCard from '../components/RecipeCard.astro';
-import { getCollection } from 'astro:content';
+import { allRecipes } from '../lib/recipes';
+import { CATEGORY_ORDER, meta, stickerSvg } from '../lib/categories';
 
 export async function getStaticPaths() {
-  return ['smoking', 'cakes', 'traybakes', 'breads', 'cooking', 'rubs', 'sauces'].map(cat => ({
-    params: { category: cat },
-  }));
+  return CATEGORY_ORDER.map((category) => ({ params: { category } }));
 }
 
 const { category } = Astro.params as { category: string };
-
-const all = await getCollection('recipes', ({ data }) => data.category === category);
-const sorted = all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const meta: Record<string, { emoji: string; desc: string; gradient: string }> = {
-  smoking:   { emoji: '🔥', desc: 'Low and slow smoked meats',        gradient: 'linear-gradient(135deg, #431407 0%, #9a3412 60%, #c2410c 100%)' },
-  cakes:     { emoji: '🎂', desc: 'Cakes, tarts and sweet treats',     gradient: 'linear-gradient(135deg, #4a044e 0%, #86198f 60%, #c026d3 100%)' },
-  traybakes: { emoji: '🍫', desc: 'Brownies, slices and tray bakes',   gradient: 'linear-gradient(135deg, #1c1917 0%, #44403c 60%, #78716c 100%)' },
-  breads:    { emoji: '🍞', desc: 'Breads, buns and doughs',           gradient: 'linear-gradient(135deg, #451a03 0%, #92400e 60%, #b45309 100%)' },
-  cooking:   { emoji: '🍳', desc: 'Everyday cooking',                  gradient: 'linear-gradient(135deg, #052e16 0%, #166534 60%, #15803d 100%)' },
-  rubs:      { emoji: '🧂', desc: 'Dry rubs and seasonings',           gradient: 'linear-gradient(135deg, #431407 0%, #c2410c 40%, #d97706 100%)' },
-  sauces:    { emoji: '🫙', desc: 'BBQ sauces and condiments',         gradient: 'linear-gradient(135deg, #450a0a 0%, #991b1b 60%, #dc2626 100%)' },
-};
-
-const { emoji, desc, gradient } = meta[category] ?? { emoji: '🍽️', desc: '', gradient: 'linear-gradient(135deg, #2c1810, #8b4513)' };
-const title = category.charAt(0).toUpperCase() + category.slice(1);
+const sorted = (await allRecipes()).filter((r) => r.data.category === category);
+const m = meta(category);
 const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
 ---
 
-<BaseLayout title={title} description={desc}>
+<BaseLayout title={m.label} description={m.desc}>
 
-  <!-- Category banner -->
-  <div class="fade-up -mx-4 sm:-mx-6 -mt-8 sm:-mt-12 mb-10 sm:mb-12 rounded-b-2xl overflow-hidden" style={`background: ${gradient};`}>
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 flex items-end justify-between gap-5 flex-wrap">
+  <section class="fade-up relative mb-14 rounded-[2rem_1.6rem_2.2rem_1.5rem] border-[2.5px] border-line shadow-sticker-lg overflow-hidden" style={`background:${m.colour}`}>
+    <span class="absolute inset-0 opacity-20" style="background-image:radial-gradient(#2b1d16 1.5px,transparent 1.7px);background-size:18px 18px" aria-hidden="true"></span>
+    {category === 'smoking' && (
+      <svg class="smoke absolute bottom-24 right-[12%] w-32 h-32 text-[#2b1d16]/45 pointer-events-none" viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 76c-8-10 8-16 0-26s8-16 2-24" /><path d="M32 76c-8-10 8-16 0-26s8-16 2-24" /><path d="M46 76c-8-10 8-16 0-26s8-16 2-24" />
+      </svg>
+    )}
+    <div class="relative px-7 sm:px-12 py-10 sm:py-14 flex flex-wrap items-end justify-between gap-6 text-[#2b1d16]">
       <div class="flex items-end gap-5">
-        <span class="text-6xl sm:text-7xl drop-shadow-lg">{emoji}</span>
+        <span class="-rotate-6 shrink-0" set:html={stickerSvg(category, 120)} />
         <div>
-          <h1 class="font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">{title}</h1>
-          <p class="text-white/80 mt-1 text-base sm:text-lg">{desc} &mdash; {sorted.length} {sorted.length === 1 ? 'recipe' : 'recipes'}</p>
+          <p class="text-xs font-black uppercase tracking-[0.22em]">{sorted.length} {sorted.length === 1 ? 'recipe' : 'recipes'}</p>
+          <h1 class="font-serif text-5xl sm:text-7xl font-black leading-[0.9] tracking-tight">{m.label}</h1>
+          <p class="font-bold text-lg mt-2">{m.desc}</p>
         </div>
       </div>
       {category === 'smoking' && (
-        <a
-          href={`${rawBase.endsWith('/') ? rawBase : rawBase + '/'}smoking-temps`}
-          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition-colors backdrop-blur-sm border border-white/20 self-end mb-1"
-        >
-          🌡️ Temperature Guide
-        </a>
+        <a href={`${base}smoking-temps`} class="btn btn-paper">🌡️ Temperature guide</a>
       )}
     </div>
-  </div>
+  </section>
 
   {sorted.length === 0 ? (
-    <p class="text-brown-500 dark:text-cream-300 text-center py-16">No recipes yet — check back soon.</p>
+    <p class="empty-note">No recipes yet — check back soon.</p>
   ) : (
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-9">
       {sorted.map((r, i) => (
-        <RecipeCard
-          title={r.data.title}
-          slug={r.slug}
-          category={r.data.category}
-          date={r.data.date}
-          image={r.data.image}
-          cookTime={r.data.cookTime}
-          description={r.data.description}
-          tags={r.data.tags}
-          delay={((i % 3) + 1) as 1 | 2 | 3}
-        />
+        <RecipeCard title={r.data.title} slug={r.slug} category={r.data.category} date={r.data.date} image={r.data.image} cookTime={r.data.cookTime} description={r.data.description} tags={r.data.tags} delay={(i % 3) + 1} index={i} />
       ))}
     </div>
   )}

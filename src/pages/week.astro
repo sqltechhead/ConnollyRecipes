@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allRecipes, isCookable, ingredientLines } from '../lib/recipes';
+import { CATEGORY_ORDER, CATEGORIES } from '../lib/categories';
+
+const recipes = (await allRecipes()).filter(isCookable).map((r) => ({
+  slug: r.slug, title: r.data.title, category: r.data.category, lines: ingredientLines(r),
+}));
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
+const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const labels = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const notes = ['#fff3a8', '#ffd6e5', '#d4f0d0', '#d6e6ff', '#ffe0c2', '#fff3a8', '#ffd6e5'];
+---
+
+<BaseLayout title="This week" description="Plan the week's cooking and turn it into one shopping list.">
+  <section class="mb-10 flex flex-wrap items-end justify-between gap-6 fade-up">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Week planner</p>
+      <h1 class="font-serif text-5xl sm:text-7xl font-black leading-[0.9] tracking-tight">This week</h1>
+      <p class="text-lg text-ink2 font-semibold mt-4">Stick a recipe on each day, then turn the lot into one shopping list sorted by aisle. Saved on this device.</p>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      <button id="week-shop" class="btn btn-primary">🛒 Make my shopping list</button>
+      <button id="week-fill" class="btn btn-paper">🎰 Fill empty days</button>
+      <button id="week-clear" class="btn btn-paper">Clear week</button>
+    </div>
+  </section>
+
+  <div id="week" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-recipes={JSON.stringify(recipes)} data-base={base}>
+    {days.map((d, i) => (
+      <section class:list={['day-note relative p-4 pt-5 min-h-[13rem] flex flex-col border-[2.5px] border-line shadow-sticker text-[#2b1d16]', ['tilt-1', 'tilt-2', 'tilt-3', 'tilt-4'][i % 4]]} style={`background:${notes[i]}`} data-day={d}>
+        <span class:list={['tape -top-3 left-1/2 -translate-x-1/2', ['', 'tape-pink', 'tape-green', 'tape-blue'][i % 4]]} aria-hidden="true"></span>
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="font-serif text-2xl font-black">{labels[i]}</h2>
+          <span class="today-badge hidden text-[0.65rem] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-tomato text-[#fff8ee] border-2 border-[#2b1d16]">Today</span>
+        </div>
+        <ul class="day-list flex flex-col gap-2 flex-1"></ul>
+        <label class="sr-only" for={`add-${d}`}>Add a recipe to {labels[i]}</label>
+        <select id={`add-${d}`} class="day-add mt-3 h-10 w-full rounded-xl border-2 border-dashed border-[#2b1d16] bg-transparent px-2 font-bold text-[#2b1d16]">
+          <option value="">+ Add a recipe…</option>
+          {CATEGORY_ORDER.map((c) => {
+            const list = recipes.filter((r) => r.category === c);
+            return list.length ? <optgroup label={CATEGORIES[c].label}>{list.map((r) => <option value={r.slug}>{r.title}</option>)}</optgroup> : null;
+          })}
+        </select>
+      </section>
+    ))}
+    <section class="relative p-5 border-[2.5px] border-dashed border-line rounded-[1.4rem_1.1rem_1.5rem_1rem] flex flex-col justify-center gap-2">
+      <p class="font-serif text-2xl font-black">The week so far</p>
+      <p id="week-summary" class="font-bold text-ink2"></p>
+      <a href={`${base}shopping-list`} class="font-black text-tomato">Go to the shopping list →</a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { KEYS, write, esc, toast, weekPlan, addToShoppingList, DAYS, type Day } from '../scripts/store';
+  import { stickerSvg } from '../lib/categories';
+  import { confetti } from '../scripts/fun';
+
+  interface R { slug: string; title: string; category: string; lines: string[] }
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.getElementById('week');
+    if (!root) return;
+    const recipes = JSON.parse(root.dataset.recipes ?? '[]') as R[];
+    const base = root.dataset.base ?? '/';
+    const bySlug = new Map(recipes.map((r) => [r.slug, r]));
+    const todayIdx = (new Date().getDay() + 6) % 7;
+
+    function render() {
+      const plan = weekPlan();
+      root!.querySelectorAll<HTMLElement>('.day-note').forEach((note, i) => {
+        const day = note.dataset.day as Day;
+        note.querySelector('.today-badge')!.classList.toggle('hidden', i !== todayIdx);
+        note.querySelector('.day-list')!.innerHTML = plan[day]
+          .map((s) => bySlug.get(s))
+          .filter(Boolean)
+          .map((r) => `<li class="flex items-center gap-2 bg-[#fffdf7] rounded-xl border-2 border-[#2b1d16] pl-1 pr-1.5 py-1">
+              <span class="shrink-0">${stickerSvg(r!.category, 34)}</span>
+              <a href="${base}recipes/${r!.slug}" class="flex-1 font-extrabold leading-tight text-sm hover:text-tomato">${esc(r!.title)}</a>
+              <button class="day-remove w-7 h-7 grid place-items-center rounded-full hover:bg-[#ffd6e5]" data-slug="${r!.slug}" aria-label="Remove ${esc(r!.title)}">✕</button>
+            </li>`)
+          .join('') || '<li class="text-sm font-bold opacity-60 py-2">Nothing planned. Takeaway?</li>';
+      });
+      const planned = DAYS.flatMap((d) => plan[d]);
+      const busy = DAYS.filter((d) => plan[d].length).length;
+      document.getElementById('week-summary')!.textContent = planned.length
+        ? `${planned.length} recipe${planned.length > 1 ? 's' : ''} over ${busy} day${busy > 1 ? 's' : ''}. ${7 - busy ? `${7 - busy} day${7 - busy > 1 ? 's' : ''} still free.` : 'Every night sorted!'}`
+        : 'Nothing planned yet.';
+    }
+
+    root.addEventListener('change', (e) => {
+      const sel = e.target as HTMLSelectElement;
+      if (!sel.classList.contains('day-add') || !sel.value) return;
+      const day = sel.closest<HTMLElement>('.day-note')!.dataset.day as Day;
+      const plan = weekPlan();
+      if (!plan[day].includes(sel.value)) plan[day].push(sel.value);
+      write(KEYS.week, plan);
+      sel.value = '';
+      render();
+    });
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.day-remove');
+      if (!b) return;
+      const day = b.closest<HTMLElement>('.day-note')!.dataset.day as Day;
+      const plan = weekPlan();
+      plan[day] = plan[day].filter((s) => s !== b.dataset.slug);
+      write(KEYS.week, plan);
+      render();
+    });
+
+    document.getElementById('week-shop')!.addEventListener('click', () => {
+      const plan = weekPlan();
+      const slugs = [...new Set(DAYS.flatMap((d) => plan[d]))];
+      if (!slugs.length) return toast('Plan something first!');
+      let n = 0;
+      slugs.forEach((s) => { const r = bySlug.get(s); if (r) { addToShoppingList(r.slug, r.title, r.lines); n += r.lines.length; } });
+      toast(`🛒 ${n} ingredients from ${slugs.length} recipe${slugs.length > 1 ? 's' : ''} on your list`);
+      confetti(50);
+    });
+    document.getElementById('week-fill')!.addEventListener('click', () => {
+      const plan = weekPlan();
+      const used = new Set(DAYS.flatMap((d) => plan[d]));
+      const mains = recipes.filter((r) => ['smoking', 'cooking'].includes(r.category) && !used.has(r.slug) && !/christmas|turkey|stuffing|sprout|blanket|vegetable|yorkshire|carrot/i.test(r.slug));
+      let filled = 0;
+      DAYS.forEach((d) => {
+        if (plan[d].length || !mains.length) return;
+        const pick = mains.splice(Math.floor(Math.random() * mains.length), 1)[0];
+        plan[d] = [pick.slug];
+        filled++;
+      });
+      write(KEYS.week, plan);
+      render();
+      toast(filled ? `🎰 Filled ${filled} day${filled > 1 ? 's' : ''}. Swap any you don't fancy.` : 'Every day already has something on it.');
+    });
+    document.getElementById('week-clear')!.addEventListener('click', () => {
+      if (!confirm('Clear the whole week?')) return;
+      write(KEYS.week, {});
+      render();
+    });
+    render();
+  });
+</script>

@@ -6,48 +6,47 @@ servings: 4
 ---
 
 ## Ingredients
-### LadyFingers	
-#### Egg Yolk Mix
-- [ ] 4 Egg yolks , 1 teaspoon vanilla extract
-- [ ] 70g Caster Sugar
-- [ ] 1 teaspoon Vanilla Extract
+### Lady fingers
+#### Egg yolk mix
+- [ ] 4 egg yolks
+- [ ] 70g caster sugar
+- [ ] 1 tsp vanilla extract
 
-#### Egg White Mix
-- [ ] 4 Egg whites
-- [ ] 70g Caster Sugar
-- [ ] 1 pinch Salt
-- [ ] 95g Plain FLour
+#### Egg white mix
+- [ ] 4 egg whites
+- [ ] 70g caster sugar
+- [ ] 1 pinch salt
+- [ ] 95g plain flour
 
 ### Tiramisu
-- [ ] 6 Eggs seperated (Pasterurized Preferably)
-- [ ] 200g Caster Sugar
-- [ ] 250g Mascarpone
-- [ ] 250ml Double Cream
-- [ ] 250ml Espresso Coffee
-- [ ] 170ml Alcohol (Marsala Wine/Amaretto/Rum)
-- [ ] 40 Lady Fingers
+- [ ] 6 eggs, separated (pasteurised preferably)
+- [ ] 200g caster sugar
+- [ ] 250g mascarpone
+- [ ] 250ml double cream
+- [ ] 250ml espresso coffee
+- [ ] 170ml alcohol (Marsala wine/Amaretto/rum)
+- [ ] 40 lady fingers (the ones you baked above)
 - [ ] Cocoa powder, for dusting
-	
 
 ## Method
-### Lady Fingers
-1. Preheat oven to 180C.
-2. Butter and line a baking sheet
-3. Using an electric mixer whisk the egg yolks along with the first set of sugar and the vanilla. Set aside in a bowl
-4. Using an electric mixer whisk the egg whites until it turns into soft peaks. Once they turn into stiff peaks, whisk in the salt and the second set of sugar until well combined, ensuring not to over mix.
+### Lady fingers
+1. Preheat the oven to 180°C.
+2. Butter and line a baking sheet.
+3. Using an electric mixer, whisk the egg yolks with the first set of sugar and the vanilla. Set aside in a bowl.
+4. Using an electric mixer, whisk the egg whites until soft peaks form. Whisk in the salt and the second set of sugar until stiff peaks form and everything is well combined, taking care not to overmix.
 5. Now gently fold the egg white mix into the egg yolk mix.
 6. Sift the flour a little at a time into the egg mixture and fold in gently again.
-7. Pour the mix into the baking sheet and cook for 12 minutes.
- 
+7. Pour the mix onto the baking sheet and bake for 12 minutes.
+
 ### Tiramisu
-1. Whisk the egg yolks and sugar together with an electric whisk. 
+1. Whisk the egg yolks and sugar together with an electric whisk.
 2. Mix the mascarpone into the egg.
-3. In a separate bowl, whip the double cream until soft peaks form. 
+3. In a separate bowl, whip the double cream until soft peaks form.
 4. Fold the whipped cream into the mascarpone, egg and sugar mixture.
-5. Whip the egg whites until soft peaks form in another bowl. 
+5. Whip the egg whites until soft peaks form in another bowl.
 6. Fold into the mascarpone, cream and egg mixture.
 7. Mix the espresso and the alcohol together in a shallow bowl.
-8. Dip a ladyfinger into the mixture quickly then place in the bottom of the dish. 
+8. Quickly dip a lady finger into the espresso mixture, then place it in the bottom of the dish.
 9. Spoon a third of the mascarpone, egg and cream mix on top.
-10. Repeat until you finish off the top with the mixture and smooth over.
-11. Dust with cocoa powder and then refrigerate.
+10. Repeat the layers, finishing with a layer of the mascarpone mixture on top, and smooth over.
+11. Dust with cocoa powder, then refrigerate.

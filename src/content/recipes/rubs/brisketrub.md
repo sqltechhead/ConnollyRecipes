@@ -1,5 +1,5 @@
 ---
-title: "Brisket RUb"
+title: "Brisket Rub"
 date: 2023-09-24
 category: rubs
 tags: ["Rubs"]
@@ -7,10 +7,10 @@ servings: 4
 ---
 
 ## Ingredients
-- [ ] 1tsp Black Pepper
-- [ ] 1tsp Salt
-- [ ] 1tsp Smoked Paprika
-- [ ] 1tsp Garlic powder 
+- [ ] 1 tsp black pepper
+- [ ] 1 tsp salt
+- [ ] 1 tsp smoked paprika
+- [ ] 1 tsp garlic powder
 
 ## Method
 1. Combine all the ingredients and mix thoroughly.

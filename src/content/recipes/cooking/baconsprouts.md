@@ -8,24 +8,23 @@ servings: 4
 
 ## Ingredients
 - [ ] 500g Brussels sprouts
-- [ ] 1tbsp Olive Oil
-- [ ] 25g Unsalted Butter
+- [ ] 1 tbsp olive oil
+- [ ] 25g unsalted butter
 - [ ] 1/2 tsp salt
-- [ ] 1/2 tsp Pepper
-- [ ] 2 Cloves of garlic
-- [ ] 50g Breadcrumbs
+- [ ] 1/2 tsp pepper
+- [ ] 2 cloves of garlic
+- [ ] 50g breadcrumbs
 - [ ] 50g Parmesan
-- [ ] 100g Streaky Bacon diced
+- [ ] 100g streaky bacon, diced
 
 ## Method
-
-1. Cook the streaky bacon until just starting to crisp
-2. Peel and de-stalk the sprouts, then cut them in half
-3. Add melted butter, oil, salt, pepper and garlic in a bowl. 
-4. Coat the sprouts in the the mixture and mix together 
-5. Mix the breadcrumbs and parmesan together.
-6. Mix in half the mixture and shake thoroughly
-7. Mix in the bacon and a little bit of the bacon grease and mix again
-8. Put the sprouts into a dish that will fit in the air fryer
-9. Sprinkle with the rest of the breadcrumbs and parmesan mix
-10. Cook in the air fryer for 10 minutes at 200ºC, check after 5 and mix around.  
+1. Cook the streaky bacon until just starting to crisp.
+2. Peel and de-stalk the sprouts, then cut them in half.
+3. Add the melted butter, oil, salt, pepper and garlic to a bowl.
+4. Coat the sprouts in the mixture and mix together.
+5. Mix the breadcrumbs and Parmesan together.
+6. Mix in half of the breadcrumb mixture and shake thoroughly.
+7. Add the bacon and a little of the bacon grease and mix again.
+8. Put the sprouts into a dish that fits in the air fryer.
+9. Sprinkle with the rest of the breadcrumb and Parmesan mix.
+10. Cook in the air fryer for 10 minutes at 200°C, checking after 5 minutes and mixing them around.

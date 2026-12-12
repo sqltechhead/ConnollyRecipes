@@ -7,13 +7,13 @@ servings: 4
 ---
 
 ## Ingredients
-- [ ] 150g Brown Sugar
-- [ ] 2tbsp Paprika
-- [ ] 1tbsp Chili Powder
-- [ ] 1tbsp Garlic Powder
-- [ ] 1tbsp Onion Powder
-- [ ] 1tbsp Salt
-- [ ] 1tbsp Ground Black Pepper 
+- [ ] 150g brown sugar
+- [ ] 2 tbsp paprika
+- [ ] 1 tbsp chilli powder
+- [ ] 1 tbsp garlic powder
+- [ ] 1 tbsp onion powder
+- [ ] 1 tbsp salt
+- [ ] 1 tbsp ground black pepper
 
 ## Method
 1. Combine all the ingredients and mix thoroughly.

@@ -8,7 +8,7 @@ servings: 4
 
 ## Ingredients
 ### Dry Rub
-- [ ] 2 tbsp English mustard/American Mustard
+- [ ] 2 tbsp English mustard/American mustard
 - [ ] 1 tbsp smoked paprika
 - [ ] 2 tbsp soft brown sugar
 - [ ] 1 tbsp garlic powder
@@ -17,15 +17,15 @@ servings: 4
 - [ ] 1 tsp dried thyme
 
 ### Meat
-- [ ] 4lb Unsmoked Gammon Joint
+- [ ] 4lb unsmoked gammon joint
 
 ### Glaze
-- [ ] 3 tbsp Honey
-- [ ] 1 tbsp Whiskey
+- [ ] 3 tbsp honey
+- [ ] 1 tbsp whiskey
 
 ## Method
-1. Cut off any skin then cover the meat with mustard, then rub the dry rub into the gammon all over.
-2. Get your BBQ/Smoker to 120C and get set up with your choice of wood and coal.
-3. Smoke the gammon for 3 hours
-4. Combine the glaze in a saucepan and cook until combined then glaze over the gammon. Place back in for another hour on the smoker
-5. Your temperature should read 63 Celcius. Take off and allow to rest. While the gammon is resting it should increase internal temperature to 70 degrees
+1. Cut off any skin, cover the meat with mustard, then rub the dry rub all over the gammon.
+2. Get your BBQ/smoker to 120°C and set up with your choice of wood and coal.
+3. Smoke the gammon for 3 hours.
+4. Combine the glaze ingredients in a saucepan and heat until combined, then brush the glaze over the gammon. Put back on the smoker for another hour.
+5. The internal temperature should read 63°C. Take it off and allow to rest. While resting, the internal temperature should rise to 70°C.

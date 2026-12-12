@@ -20,6 +20,7 @@ Another tip is to make sure you have your timings documented and printed so you 
 - [ ] [Bacon Sprouts](/recipes/cooking/baconsprouts)
 - [ ] [Yorkshire Puddings](/recipes/cooking/yorkshirepuddings)
 - [ ] [Honey Glazed Carrot and Parsnips](/recipes/cooking/honeyglazedcarrotandparsnips)
+- [ ] [Triple Cooked Roast Potatoes](/recipes/cooking/triplecookedroastpotatoes)
 - [ ] Bread Sauce
 
 ### Sweet
@@ -39,7 +40,7 @@ Probably the most important part. Get this done on Christmas Eve and you can jus
 |Yorkshire Puddings|Make the batter and store in a tupperware box in the fridge. You can make this 24 hours ahead at most|
 |Bacon Sprouts|Peel and trim the sprouts and store in a tupperware box|
 |Honey Glazed Carrot and Parsnips|Par-boil the veg and coat in the glaze. Store in a foil dish, covered, in the fridge|
-|Potatoes|Par-boil the potatoes and store in a tupperware box (not a foil dish, as you will need to heat the oil/goose fat in it first)|
+|Roast Potatoes|Boil with bicarb, steam dry, roast for 30 minutes, then cool and refrigerate with the goose fat saved in a jar. See the [recipe](/recipes/cooking/triplecookedroastpotatoes)|
 |Bread Sauce|Make the bread sauce and store in a tupperware box in the fridge. On Christmas Day you can just reheat it with a touch of milk|
 
 ## The Big Day
@@ -57,8 +58,8 @@ With all your food prepped, a beer in hand and a Christmas jumper on, just tick 
 | 12:30 | Take off foil                                       |
 | 12:30 | Put the potato pans in with the goose fat           |
 | 13:00 | Take the turkey out of the oven and cover with foil and tea towels to rest |
-| 13:00 | Put the potatoes in                                 |
 | 13:00 | Put the Yorkshire tins in to heat                   |
+| 13:15 | Put the potatoes in                                 |
 | 13:20 | Put the carrots and parsnips in                         |
 | 13:20 | Put stuffing and pigs in blankets in               |
 | 13:20 | Start the gravy                                     |

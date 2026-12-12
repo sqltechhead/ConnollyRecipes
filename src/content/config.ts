@@ -19,6 +19,12 @@ const recipes = defineCollection({
       before: z.number().int().nonnegative().optional(),
       when: z.string().optional(),
     })).optional(),
+    // Optional tin the recipe was written for, e.g. "8in round", "20cm square", "9x13in".
+    // If missing, the tin converter looks for one in the method text.
+    tin: z.string().optional(),
+    // Optional smoking extras: recipes this goes with (slugs like "rubs/brisketrub") and wood to use.
+    pairs: z.array(z.string()).optional(),
+    wood: z.array(z.string()).optional(),
   }),
 });
 

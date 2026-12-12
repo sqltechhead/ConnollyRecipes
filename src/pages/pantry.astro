@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allRecipes, isCookable, ingredientLines } from '../lib/recipes';
+import { VOCAB, AISLE_ORDER, AISLE_EMOJI, STAPLES, keysFor } from '../lib/pantry';
+
+const recipes = (await allRecipes()).filter(isCookable).map((r) => {
+  const lines = ingredientLines(r).map((text) => ({ text, keys: keysFor(text) }));
+  return { slug: r.slug, title: r.data.title, category: r.data.category, lines, keys: [...new Set(lines.flatMap((l) => l.keys))] };
+});
+const used = new Set(recipes.flatMap((r) => r.keys));
+const groups = AISLE_ORDER.map((aisle) => ({
+  aisle,
+  items: VOCAB.filter((v) => v.aisle === aisle && used.has(v.key) && !v.staple).map((v) => ({ key: v.key, label: v.label })),
+})).filter((g) => g.items.length);
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
+---
+
+<BaseLayout title="What's in the cupboard?" description="Tick what you've got and see which recipes you can make tonight.">
+  <section class="mb-10 fade-up max-w-3xl">
+    <p class="eyebrow">What can I make?</p>
+    <h1 class="font-serif text-5xl sm:text-7xl font-black leading-[0.9] tracking-tight">What's in the cupboard?</h1>
+    <p class="text-lg text-ink2 font-semibold mt-4">Tick what you've got. Recipes you can make right now float to the top, and the rest tell you what's missing. Saved on this device.</p>
+  </section>
+
+  <div id="pantry" data-base={base} class="grid gap-10 lg:grid-cols-[1.05fr_1fr] items-start" data-recipes={JSON.stringify(recipes)} data-staples={JSON.stringify(STAPLES)}>
+    <!-- Cupboard -->
+    <section class="index-card relative p-5 sm:p-7 lg:sticky lg:top-24">
+      <span class="tape tape-green -top-3 left-8 -rotate-3" aria-hidden="true"></span>
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <h2 class="font-serif text-3xl font-black flex-1">In my cupboard</h2>
+        <span id="have-count" class="price-tag bg-sauces">0 ticked</span>
+      </div>
+      <input id="pantry-search" type="search" class="field w-full mb-4" placeholder="Find an ingredient…" aria-label="Find an ingredient" />
+      <label class="flex items-center gap-3 font-bold mb-5 cursor-pointer">
+        <input id="staples" type="checkbox" class="sl-check" checked />
+        I've always got salt, pepper, oil and water
+      </label>
+      <div class="flex flex-col gap-5 max-h-[60vh] overflow-y-auto pr-1" id="cupboard">
+        {groups.map((g) => (
+          <div class="aisle-group">
+            <p class="font-black mb-2">{AISLE_EMOJI[g.aisle]} {g.aisle}</p>
+            <div class="flex flex-wrap gap-1.5">
+              {g.items.map((i) => <button type="button" class="chip pantry-chip" data-key={i.key} aria-pressed="false">{i.label}</button>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button id="pantry-clear" class="btn btn-paper btn-sm">Clear all</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section>
+      <div id="results" class="flex flex-col gap-4"></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .pantry-chip[aria-pressed='true'] { background: #7cc67a; color: #2b1d16; transform: rotate(-2deg); }
+</style>
+
+<script>
+  import { KEYS, read, write, esc, toast, addToShoppingList } from '../scripts/store';
+  import { labelFor } from '../lib/pantry';
+  import { stickerSvg, meta } from '../lib/categories';
+
+  interface Item { slug: string; title: string; category: string; lines: { text: string; keys: string[] }[]; keys: string[] }
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.getElementById('pantry');
+    if (!root) return;
+    const recipes = JSON.parse(root.dataset.recipes ?? '[]') as Item[];
+    const staples = JSON.parse(root.dataset.staples ?? '[]') as string[];
+    const results = document.getElementById('results')!;
+    const staplesBox = document.getElementById('staples') as HTMLInputElement;
+    const base = root.dataset.base ?? '/';
+    let have = new Set(read<string[]>(KEYS.pantry, []));
+    staplesBox.checked = localStorage.getItem('pantry-staples') !== 'off';
+
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.pantry-chip')];
+
+    function render() {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(have.has(c.dataset.key!))));
+      document.getElementById('have-count')!.textContent = `${have.size} ticked`;
+      const owned = new Set([...have, ...(staplesBox.checked ? staples : [])]);
+
+      if (have.size === 0) {
+        results.innerHTML = `<div class="empty-note">Tick a few things on the left and we'll see what's for tea.</div>`;
+        return;
+      }
+      const ranked = recipes
+        .filter((r) => r.keys.length >= 2)
+        .map((r) => {
+          const missing = r.keys.filter((k) => !owned.has(k));
+          return { r, missing, got: r.keys.length - missing.length };
+        })
+        .filter((x) => x.got > 0)
+        .sort((a, b) => a.missing.length - b.missing.length || b.got - a.got);
+
+      const section = (title: string, sub: string, list: typeof ranked) => list.length ? `
+        <h2 class="font-serif text-3xl font-black mt-4">${title}</h2>
+        <p class="font-semibold text-ink2 -mt-2 mb-1">${sub}</p>
+        ${list.map(({ r, missing, got }, i) => `
+          <article class="index-card relative p-4 flex gap-4 items-start ${i % 2 ? 'tilt-2' : 'tilt-3'}">
+            <a href="${base}recipes/${r.slug}" class="shrink-0 rounded-2xl border-2 border-line grid place-items-center w-16 h-16" style="background:${meta(r.category).colour}">${stickerSvg(r.category, 54)}</a>
+            <div class="flex-1 min-w-0">
+              <a href="${base}recipes/${r.slug}" class="font-serif text-xl font-black leading-tight hover:text-tomato">${esc(r.title)}</a>
+              <div class="flex items-center gap-2 mt-1.5">
+                <div class="flex-1 h-2.5 rounded-full border-2 border-line bg-paper overflow-hidden"><div class="h-full bg-sauces" style="width:${(got / r.keys.length) * 100}%"></div></div>
+                <span class="text-xs font-black">${got}/${r.keys.length}</span>
+              </div>
+              ${missing.length ? `
+                <p class="text-sm font-bold mt-2">Missing: ${missing.map((k) => `<span class="inline-block px-2 py-0.5 mr-1 mt-1 rounded-full border-2 border-dashed border-tomato text-tomato text-xs font-black">${esc(labelFor(k))}</span>`).join('')}</p>
+                <button class="add-missing mt-2 text-sm font-black text-tomato hover:underline" data-slug="${r.slug}" data-missing="${missing.join(',')}">🛒 Add missing to list</button>`
+              : '<p class="text-sm font-black text-sauces mt-2">✓ You\'ve got everything</p>'}
+            </div>
+          </article>`).join('')}` : '';
+
+      results.innerHTML =
+        section('Ready to cook', 'Everything’s in.', ranked.filter((x) => x.missing.length === 0)) +
+        section('Nearly there', 'One or two things short.', ranked.filter((x) => x.missing.length > 0 && x.missing.length <= 2)) +
+        section('Worth a shop', 'You’ve got a head start on these.', ranked.filter((x) => x.missing.length > 2).slice(0, 6)) ||
+        `<div class="empty-note">Nothing yet. Tick a few more things.</div>`;
+    }
+
+    document.getElementById('cupboard')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.pantry-chip');
+      if (!b) return;
+      const k = b.dataset.key!;
+      have.has(k) ? have.delete(k) : have.add(k);
+      write(KEYS.pantry, [...have]);
+      render();
+    });
+    staplesBox.addEventListener('change', () => { localStorage.setItem('pantry-staples', staplesBox.checked ? 'on' : 'off'); render(); });
+    document.getElementById('pantry-clear')!.addEventListener('click', () => { have = new Set(); write(KEYS.pantry, []); render(); });
+    document.getElementById('pantry-search')!.addEventListener('input', (e) => {
+      const q = (e.target as HTMLInputElement).value.toLowerCase().trim();
+      chips.forEach((c) => (c.hidden = !!q && !c.textContent!.toLowerCase().includes(q)));
+      document.querySelectorAll<HTMLElement>('.aisle-group').forEach((g) => (g.hidden = ![...g.querySelectorAll<HTMLElement>('.pantry-chip')].some((c) => !c.hidden)));
+    });
+    results.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.add-missing');
+      if (!b) return;
+      const r = recipes.find((x) => x.slug === b.dataset.slug)!;
+      const missing = b.dataset.missing!.split(',');
+      const lines = r.lines.filter((l) => l.keys.some((k) => missing.includes(k))).map((l) => l.text);
+      addToShoppingList(r.slug, r.title, lines);
+      toast(`🛒 ${lines.length} item${lines.length > 1 ? 's' : ''} for ${r.title} on your list`);
+    });
+    render();
+  });
+</script>

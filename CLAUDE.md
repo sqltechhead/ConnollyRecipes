@@ -34,7 +34,7 @@ document.addEventListener('astro:page-load', () => {
 });
 ```
 
-The header and progress bar use `transition:persist` and must not be re-mounted on navigation.
+The header, progress bar and timer dock use `transition:persist` and must not be re-mounted on navigation. Because the header is persisted, `BaseLayout` refreshes its active-link states on every `astro:page-load`.
 
 ## Base URL
 
@@ -64,6 +64,9 @@ plan:                    # optional — enables the eat-at planner
     when: "Night before" # fixed label instead of a time
   - label: "On the smoker"
     before: 330          # minutes before eating
+tin: "8in round"         # optional — tin converter; otherwise detected from the method text
+pairs: ["rubs/brisketrub"] # optional — extra "Pairs with" links (slugs)
+wood: ["Oak"]            # optional — overrides the wood suggested from the meat
 ```
 
 ### Markdown conventions
@@ -73,9 +76,21 @@ plan:                    # optional — enables the eat-at planner
 - Internal links use `/recipes/{category}/{slug}` — the remark plugin no longer prefixes these
 - Images go in `public/assets/images/`
 
+### What reads the Markdown
+
+| Feature | Reads | Where |
+|---------|-------|-------|
+| Pantry, week planner, shopping-list aisles | Lines under `## Ingredients` | `src/lib/recipes.ts` (`ingredientLines`), `src/lib/pantry.ts` (vocabulary + aisles) |
+| Tap-to-start timers | Durations in `## Method` steps ("3 hours", "25-30 minutes") | `src/scripts/timers.ts` |
+| Tin converter | `tin:` or a tin mentioned in the method | `parseTin` in `src/lib/recipes.ts` |
+| Pairs with | `pairs:`, links between recipes, and the meat named in the title | `pairsFor` in `src/lib/recipes.ts` |
+| "Cookable" (shown in pantry, week, What's for tea?) | Has both `## Ingredients` and `## Method` | `isCookable` |
+
+When an ingredient isn't recognised by the pantry, add a pattern to `VOCAB` in `src/lib/pantry.ts` (more specific phrases first).
+
 ### Servings scaler
 
-The client-side scaler collects all `ul` elements between `## Ingredients` and the next `## Method` h2, walking siblings to handle sub-sectioned recipes. It scales text nodes using fraction symbols (½ ¼ etc.) and integrates with the unit converter — always call the unified `render()` function rather than updating text nodes directly.
+The client-side scaler collects all `ul` elements between `## Ingredients` and the next `## Method` h2, walking siblings to handle sub-sectioned recipes. It scales text nodes using fraction symbols (½ ¼ etc.) and integrates with the unit converter and the tin converter (the multiplier is servings × tin) — always call the unified `render()` function rather than updating text nodes directly. Ingredient text is wrapped in `.ing-text` spans before the scaler collects nodes, so the scribble strike-through works.
 
 ## localStorage Keys
 
@@ -86,6 +101,26 @@ The client-side scaler collects all `ul` elements between `## Ingredients` and t
 | `ratings` | `Record<string, number>` | Star ratings keyed by slug (1–5) |
 | `units` | `'imperial' \| 'metric'` | Unit converter preference |
 | `shopping-list` | `ShoppingItem[]` | Shopping list items |
+| `shopping-group` | `'aisle' \| 'recipe'` | How the shopping list is grouped |
+| `cook-log` | `Record<string, { made: string[]; notes: string }>` | "Made it" dates (ISO) and notes, keyed by slug |
+| `week-plan` | `Record<'mon'…'sun', string[]>` | Recipe slugs planned for each day |
+| `pantry` | `string[]` | Pantry vocabulary keys ticked as "in the cupboard" |
+| `pantry-staples` | `'on' \| 'off'` | Whether salt, pepper, oil and water count as owned |
+| `timers` | `Timer[]` | Running timers with end timestamps, so they survive navigation and reloads |
+
+Read and write these through `src/scripts/store.ts` (`read`/`write` never throw).
+
+## Design: sticker book
+
+| Token | Use |
+|-------|-----|
+| `--paper`, `--card`, `--ink`, `--line` | CSS variables in `global.css`; Tailwind colours `paper`, `card`, `ink`, `ink2`, `muted`, `line`, `soft` map to them, so dark mode is one class |
+| Category colours | `smoking` #ff6b35, `cakes` #ff8fb8, `traybakes` #ffb347, `breads` #f2c46d, `cooking` #6fa8ff, `rubs` #e6452e, `sauces` #7cc67a — always with dark ink text on them |
+| Components | `.index-card`, `.tape`, `.price-tag`, `.btn`, `.chip`, `.field`, `.sticker` in `global.css` |
+| Stickers | `stickerSvg()` / `<Sticker>` from `src/lib/categories.ts`; add a body there for any new category |
+| Type | Fraunces Variable with `SOFT 100, WONK 1` for headings; Nunito for body |
+
+Light is the default theme; `.dark` ("after hours") is opt-in and stored as `theme: 'dark'`. Motion respects `prefers-reduced-motion`.
 
 ## Branching & PRs
 

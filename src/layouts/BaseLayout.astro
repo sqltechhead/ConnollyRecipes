@@ -1,111 +1,120 @@
 ---
 import '../styles/global.css';
 import { ViewTransitions } from 'astro:transitions';
+import { CATEGORY_ORDER, CATEGORIES, stickerSvg } from '../lib/categories';
 
 interface Props {
   title: string;
   description?: string;
+  /** Path of this page's share card, e.g. "og/smoking/brisket.png" */
+  ogImage?: string;
 }
 
-const { title, description = 'A recipe collection for smoking, baking, and cooking.' } = Astro.props;
+const { title, description = 'Family recipes from the Connolly kitchen and BBQ shack: smoking, baking and everyday cooking.', ogImage = 'og/default.png' } = Astro.props;
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
+const fullTitle = title === 'Home' ? 'Connolly Recipes' : `${title} | Connolly Recipes`;
+const site = Astro.site ?? new URL('https://connollyrecipes.co.uk');
+const ogUrl = new URL(`${base}${ogImage}`, site).href;
+const pageUrl = new URL(Astro.url.pathname, site).href;
 
-const nav = [
-  { label: 'Smoking',    href: `${base}smoking`,    emoji: '🔥' },
-  { label: 'Cakes',      href: `${base}cakes`,      emoji: '🎂' },
-  { label: 'Tray Bakes', href: `${base}traybakes`,  emoji: '🍫' },
-  { label: 'Breads',     href: `${base}breads`,     emoji: '🍞' },
-  { label: 'Cooking',    href: `${base}cooking`,    emoji: '🍳' },
-  { label: 'Rubs',       href: `${base}rubs`,       emoji: '🧂' },
-  { label: 'Sauces',     href: `${base}sauces`,     emoji: '🫙' },
+const nav = CATEGORY_ORDER.map((c) => ({ slug: c, label: CATEGORIES[c].label, colour: CATEGORIES[c].colour, href: `${base}${c}` }));
+const tools = [
+  { label: "What's in the cupboard", short: 'Pantry', href: `${base}pantry`, icon: 'M7 3h10M8 3v3m8-3v3M6 6h12l-1 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 6Zm3 6h6m-6 4h6' },
+  { label: 'This week', short: 'Week', href: `${base}week`, icon: 'M4 6h16v14H4zM4 10h16M9 3v4m6-4v4' },
 ];
-
 const currentPath = Astro.url.pathname;
 ---
 
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en-GB" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content={description} />
+  <meta name="page-title" content={fullTitle} />
+  <meta name="theme-color" content="#fbf3e4" />
   <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-  <title>{title === 'Home' ? 'Connolly Recipes' : `${title} | Connolly Recipes`}</title>
+  <link rel="canonical" href={pageUrl} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Connolly Recipes" />
+  <meta property="og:title" content={title === 'Home' ? 'Connolly Recipes' : title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={pageUrl} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={ogUrl} />
+  <title>{fullTitle}</title>
   <ViewTransitions />
-  <!-- Anti-flicker: apply dark class before paint -->
+  <!-- Anti-flicker: light "sticker book" is the default; only an explicit 'dark' opts in -->
   <script is:inline>
-    // Dark (Smokehouse) is the default; only an explicit 'light' choice opts out
-    if (localStorage.getItem('theme') !== 'light') {
-      document.documentElement.classList.add('dark');
-    }
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
 </head>
-<body class="min-h-screen flex flex-col bg-cream-100 dark:bg-charcoal-900 dark:text-cream-100">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Scroll progress bar -->
-  <div
-    id="progress-bar"
-    transition:persist
-    class="fixed top-0 left-0 h-[3px] bg-ember-500 z-[200] pointer-events-none rounded-r-full"
-    style="width: 0%"
-  ></div>
+  <!-- Scroll progress: a strip of tape across the top -->
+  <div id="progress-bar" transition:persist class="fixed top-0 left-0 h-1 bg-tomato z-[200] pointer-events-none" style="width:0%"></div>
 
-  <header id="site-header" transition:persist class="bg-charcoal-900 border-b border-charcoal-700">
+  <header id="site-header" transition:persist class="bg-paper/95 backdrop-blur border-b-[2.5px] border-line">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="header-inner flex items-center justify-between h-16">
-        <a href={base} class="flex items-baseline gap-2 text-cream-100 hover:text-ember-400 transition-colors">
-          <span class="font-serif text-2xl sm:text-[1.65rem] font-extrabold tracking-tight">Connolly</span>
-          <span class="text-[0.7rem] sm:text-xs uppercase tracking-[0.2em] text-cream-300/80">Recipes</span>
+      <div class="flex items-center justify-between gap-4 h-[4.25rem]">
+        <a href={base} class="group flex items-center gap-2.5 text-ink">
+          <span class="w-10 h-10 -rotate-6 group-hover:rotate-6 transition-transform" set:html={stickerSvg('smoking', 40)} />
+          <span class="flex flex-col leading-none">
+            <span class="font-serif text-[1.65rem] font-black tracking-tight" style="font-variation-settings:'SOFT' 100,'WONK' 1">Connolly</span>
+            <span class="text-[0.62rem] font-black uppercase tracking-[0.3em] text-tomato">Recipes</span>
+          </span>
         </a>
-        <nav class="hidden sm:flex items-center gap-5">
-          {nav.map(({ label, href }) => (
-            <a
-              href={href}
-              class:list={['text-cream-200 hover:text-ember-400 transition-colors text-[0.95rem] font-medium', currentPath.includes(href.replace(base, '/')) && '!text-ember-400']}
-            >
-              {label}
+
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Categories">
+          {nav.map(({ label, href, colour }) => {
+            const on = currentPath.startsWith(href.replace(base, '/'));
+            return (
+              <a
+                href={href}
+                data-colour={colour}
+                class:list={['nav-link px-2.5 py-1.5 rounded-full text-[0.92rem] font-extrabold border-2 transition-colors', on ? 'border-line text-[#2b1d16]' : 'border-transparent text-ink hover:border-line']}
+                style={on ? `background:${colour};--c:${colour}` : `--c:${colour}`}
+              >{label}</a>
+            );
+          })}
+        </nav>
+
+        <div class="flex items-center gap-1.5">
+          {tools.map((t) => (
+            <a href={t.href} aria-label={t.label} title={t.label} class:list={['hidden sm:grid place-items-center icon-btn', currentPath.startsWith(t.href.replace(base, '/')) && 'is-on']}>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
             </a>
           ))}
-        </nav>
-        <div class="flex items-center gap-2">
-          <!-- Shopping list -->
-          <a href={`${base}shopping-list`} aria-label="Shopping list" class="relative p-2 text-cream-200 hover:text-ember-400 hover:bg-charcoal-700 rounded-lg transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-            </svg>
-            <span id="cart-badge" class="absolute -top-0.5 -right-0.5 bg-ember-500 text-charcoal-950 text-[9px] font-bold min-w-[1rem] h-4 rounded-full flex items-center justify-center px-0.5 leading-none" style="display:none"></span>
+          <a href={`${base}shopping-list`} aria-label="Shopping list" title="Shopping list" class:list={['relative grid place-items-center icon-btn', currentPath.startsWith('/shopping-list') && 'is-on']}>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 11a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>
+            <span id="cart-badge" class="absolute -top-1 -right-1 bg-tomato text-[#fff8ee] text-[10px] font-black min-w-[1.15rem] h-[1.15rem] rounded-full border-2 border-line flex items-center justify-center px-0.5 leading-none" style="display:none"></span>
           </a>
-          <!-- Dark mode toggle -->
-          <button
-            id="theme-toggle"
-            aria-label="Toggle dark mode"
-            class="p-2 rounded-lg text-cream-200 hover:text-ember-400 hover:bg-charcoal-700 transition-all"
-          >
-            <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
-            </svg>
-            <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 7a5 5 0 100 10A5 5 0 0012 7z"/>
-            </svg>
+          <button id="theme-toggle" aria-label="Switch to after-hours (dark) mode" title="Light / dark" class="icon-btn grid place-items-center">
+            <svg id="icon-moon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+            <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.4-6.4-.7.7M6.3 17.7l-.7.7m12.1 0-.7-.7M6.3 6.3l-.7-.7M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" /></svg>
           </button>
-          <!-- Mobile nav -->
-          <details class="sm:hidden group relative">
-            <summary class="list-none cursor-pointer text-cream-100 p-2">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-              </svg>
+          <details class="lg:hidden relative" id="mobile-menu">
+            <summary class="list-none cursor-pointer icon-btn grid place-items-center [&::-webkit-details-marker]:hidden" aria-label="Menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </summary>
-            <div class="absolute right-0 mt-2 w-44 bg-charcoal-800 border border-charcoal-600 rounded-lg shadow-xl z-50 overflow-hidden">
-              {nav.map(({ label, href, emoji }) => (
-                <a href={href} class="flex items-center gap-2 px-4 py-3 text-cream-200 hover:bg-charcoal-700 hover:text-ember-400 text-sm font-medium transition-colors">
-                  <span>{emoji}</span>
-                  <span>{label}</span>
+            <div class="absolute right-0 mt-3 w-60 bg-card border-[2.5px] border-line rounded-2xl shadow-sticker-lg z-50 p-2 flex flex-col">
+              {nav.map(({ label, href, colour }) => (
+                <a href={href} class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-extrabold hover:bg-paper">
+                  <span class="w-3.5 h-3.5 rounded-full border-2 border-line" style={`background:${colour}`}></span>{label}
                 </a>
               ))}
-              <a href={`${base}shopping-list`} class="flex items-center gap-2 px-4 py-3 text-cream-200 hover:bg-charcoal-700 hover:text-ember-400 text-sm font-medium transition-colors border-t border-charcoal-600">
-                <span>🛒</span><span>Shopping List</span>
-              </a>
+              <hr class="my-1.5 border-t-2 border-dashed border-soft" />
+              {tools.map((t) => (
+                <a href={t.href} class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-extrabold hover:bg-paper">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>{t.label}
+                </a>
+              ))}
+              <a href={`${base}shopping-list`} class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-extrabold hover:bg-paper">🛒 Shopping list</a>
+              <a href={`${base}smoking-temps`} class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-extrabold hover:bg-paper">🌡️ Smoking temps</a>
             </div>
           </details>
         </div>
@@ -117,122 +126,154 @@ const currentPath = Astro.url.pathname;
     <slot />
   </main>
 
-  <footer class="bg-charcoal-900 text-cream-300 py-10 mt-8 border-t border-charcoal-700">
-    <div class="max-w-6xl mx-auto px-6 text-center">
-      <p class="font-serif text-xl font-extrabold tracking-tight text-cream-100 mb-1">Connolly</p>
-      <p class="text-sm text-cream-300 opacity-60">&copy; {new Date().getFullYear()} — smoking, baking & cooking</p>
+  <footer class="mt-16 text-ink">
+    <svg class="block w-full h-5 text-card" viewBox="0 0 1200 20" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 20V9l40 6 35-9 45 8 30-10 50 9 40-6 35 8 45-9 40 7 30-8 55 10 35-7 45 6 40-9 30 8 50-6 35 9 45-10 40 8 35-6 45 7 30-9 50 10 40-7 35 6 45-8 30 9 40-7 35 8 15-4V20Z" fill="currentColor" stroke="rgb(var(--line))" stroke-width="2.5" />
+    </svg>
+    <div class="bg-card">
+      <div class="max-w-6xl mx-auto px-6 py-10 grid gap-8 sm:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <p class="font-serif text-3xl font-black tracking-tight">Connolly</p>
+          <p class="text-ink2 mt-1">Smoking, baking and cooking, written down so they get made again.</p>
+        </div>
+        <div class="flex flex-col gap-1.5 font-bold">
+          <a class="hover:text-tomato" href={`${base}pantry`}>What's in the cupboard?</a>
+          <a class="hover:text-tomato" href={`${base}week`}>This week's plan</a>
+          <a class="hover:text-tomato" href={`${base}#whats-for-tea`}>What's for tea?</a>
+          <a class="hover:text-tomato" href={`${base}smoking-temps`}>Smoking temperatures</a>
+        </div>
+        <div class="flex flex-col gap-1.5 font-bold">
+          <a class="hover:text-tomato" href="https://sqltechhead.github.io/">sqlTechHead</a>
+          <a class="hover:text-tomato" href="https://sqltechhead.github.io/fitness_tracker/">Fitness Training</a>
+          <span class="text-muted font-semibold text-sm mt-2">&copy; {new Date().getFullYear()} The Connollys</span>
+        </div>
+      </div>
     </div>
   </footer>
+
+  <!-- Running timers: persists across page navigation -->
+  <div id="timer-dock" transition:persist hidden aria-live="polite" aria-label="Timers"></div>
 
 </body>
 </html>
 
+<style is:global>
+  .icon-btn {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    border: 2.5px solid transparent;
+    color: rgb(var(--ink));
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .icon-btn:hover, .icon-btn.is-on, details[open] > .icon-btn { border-color: rgb(var(--line)); background: #f5c242; color: #2b1d16; transform: rotate(-6deg); }
+  .nav-link:hover { background: var(--c); color: #2b1d16; }
+</style>
+
 <script>
-  let scrollHandlers: Array<() => void> = [];
+  import { KEYS, read, write, updateCartBadge, type CookLog } from '../scripts/store';
+  import { hearts } from '../scripts/fun';
+  import { initTimers } from '../scripts/timers';
+
   let ioObserver: IntersectionObserver | null = null;
 
   function setFavourited(btn: HTMLElement, fav: boolean) {
     btn.querySelector('.fav-heart-empty')?.classList.toggle('hidden', fav);
     btn.querySelector('.fav-heart-filled')?.classList.toggle('hidden', !fav);
+    btn.setAttribute('aria-pressed', String(fav));
   }
 
   function initPage() {
-    // Clean up previous scroll listeners
-    scrollHandlers.forEach(h => window.removeEventListener('scroll', h));
-    scrollHandlers = [];
-
-    // Clean up previous IntersectionObserver
     ioObserver?.disconnect();
+    (document.getElementById('mobile-menu') as HTMLDetailsElement | null)?.removeAttribute('open');
 
-    // ── Dark mode toggle ────────────────────────────────────────────────────
+    // ── Theme toggle ────────────────────────────────────────────────────────
+    const html = document.documentElement;
+    const moon = document.getElementById('icon-moon');
+    const sun = document.getElementById('icon-sun');
     const toggle = document.getElementById('theme-toggle');
-    const moon   = document.getElementById('icon-moon');
-    const sun    = document.getElementById('icon-sun');
-    const html   = document.documentElement;
-
-    function applyTheme(dark: boolean) {
+    const applyTheme = (dark: boolean) => {
       html.classList.toggle('dark', dark);
       moon?.classList.toggle('hidden', dark);
       sun?.classList.toggle('hidden', !dark);
-    }
-    applyTheme(localStorage.getItem('theme') !== 'light');
-
-    toggle?.addEventListener('click', () => {
-      const isDark = html.classList.contains('dark');
-      localStorage.setItem('theme', isDark ? 'light' : 'dark');
-      applyTheme(!isDark);
-    });
-
-    // ── Sticky shrinking header ─────────────────────────────────────────────
-    const header = document.getElementById('site-header');
-    const headerH = () => header?.classList.toggle('scrolled', window.scrollY > 30);
-    window.addEventListener('scroll', headerH, { passive: true });
-    scrollHandlers.push(headerH);
-
-    // ── Scroll progress bar ─────────────────────────────────────────────────
-    const bar = document.getElementById('progress-bar');
-    if (bar) bar.style.width = '0%';
-    const progressH = () => {
-      if (!bar) return;
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.width = total > 0 ? `${(window.scrollY / total) * 100}%` : '0%';
+      toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to after-hours (dark) mode');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1d1714' : '#fbf3e4');
     };
-    window.addEventListener('scroll', progressH, { passive: true });
-    scrollHandlers.push(progressH);
+    applyTheme(localStorage.getItem('theme') === 'dark');
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = '1';
+      toggle.addEventListener('click', () => {
+        const dark = !html.classList.contains('dark');
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        applyTheme(dark);
+      });
+    }
 
-    // ── Fade-up IntersectionObserver ────────────────────────────────────────
+    // ── Fade-up as things scroll into view ──────────────────────────────────
     ioObserver = new IntersectionObserver(
-      entries => entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          ioObserver?.unobserve(e.target);
-        }
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); ioObserver?.unobserve(e.target); }
       }),
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
     );
-    document.querySelectorAll('.fade-up').forEach(el => ioObserver!.observe(el));
+    document.querySelectorAll('.fade-up').forEach((el) => ioObserver!.observe(el));
 
-    // ── Favourites hearts ───────────────────────────────────────────────────
-    const favs = JSON.parse(localStorage.getItem('fav-recipes') ?? '[]') as string[];
-
-    document.querySelectorAll<HTMLElement>('.fav-btn').forEach(btn => {
+    // ── Favourites (with a burst of hearts) ─────────────────────────────────
+    const favs = read<string[]>(KEYS.favs, []);
+    document.querySelectorAll<HTMLElement>('.fav-btn').forEach((btn) => {
       const slug = btn.dataset.slug ?? '';
       setFavourited(btn, favs.includes(slug));
-
-      btn.addEventListener('click', e => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const current = JSON.parse(localStorage.getItem('fav-recipes') ?? '[]') as string[];
+        const current = read<string[]>(KEYS.favs, []);
         const isFav = current.includes(slug);
-        const updated = isFav ? current.filter(s => s !== slug) : [...current, slug];
-        localStorage.setItem('fav-recipes', JSON.stringify(updated));
-        document.querySelectorAll<HTMLElement>(`.fav-btn[data-slug="${slug}"]`).forEach(b => {
-          setFavourited(b, !isFav);
-        });
+        write(KEYS.favs, isFav ? current.filter((s) => s !== slug) : [...current, slug]);
+        document.querySelectorAll<HTMLElement>(`.fav-btn[data-slug="${slug}"]`).forEach((b) => setFavourited(b, !isFav));
+        btn.classList.remove('bump');
+        void btn.offsetWidth;
+        btn.classList.add('bump');
+        if (!isFav) hearts(btn);
       });
     });
 
-    // ── Card star ratings ───────────────────────────────────────────────────
-    const ratings = JSON.parse(localStorage.getItem('ratings') ?? '{}') as Record<string, number>;
-    document.querySelectorAll<HTMLElement>('.card-rating').forEach(el => {
-      const slug = el.dataset.slug ?? '';
-      const r = ratings[slug];
-      if (r && r > 0) {
-        el.textContent = '★'.repeat(r) + '☆'.repeat(5 - r);
-        el.style.display = '';
-      }
+    // ── Ratings + "made it" stamps on cards ─────────────────────────────────
+    const ratings = read<Record<string, number>>(KEYS.ratings, {});
+    const log = read<CookLog>(KEYS.cookLog, {});
+    document.querySelectorAll<HTMLElement>('.card-rating').forEach((el) => {
+      const r = ratings[el.dataset.slug ?? ''];
+      if (r > 0) { el.textContent = '★'.repeat(r) + '☆'.repeat(5 - r); el.style.display = ''; }
+    });
+    document.querySelectorAll<HTMLElement>('.card-made').forEach((el) => {
+      const made = log[el.dataset.slug ?? '']?.made.length ?? 0;
+      el.hidden = made === 0;
+      el.textContent = made === 1 ? 'Made it!' : `Made ×${made}`;
     });
 
-    // ── Cart badge count ────────────────────────────────────────────────────
-    const badge = document.getElementById('cart-badge') as HTMLElement | null;
-    if (badge) {
-      try {
-        const list = JSON.parse(localStorage.getItem('shopping-list') ?? '[]') as Array<{ checked: boolean }>;
-        const count = list.filter(i => !i.checked).length;
-        badge.textContent = count > 0 ? String(count) : '';
-        badge.style.display = count > 0 ? '' : 'none';
-      } catch { badge.style.display = 'none'; }
-    }
+    // ── Header is persisted across navigation, so refresh its active states ──
+    const path = location.pathname;
+    document.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((a) => {
+      const on = path.startsWith(new URL(a.href).pathname);
+      a.style.background = on ? (a.dataset.colour ?? '') : '';
+      a.classList.toggle('border-line', on);
+      a.classList.toggle('border-transparent', !on);
+      a.classList.toggle('text-[#2b1d16]', on);
+    });
+    document.querySelectorAll<HTMLAnchorElement>('.icon-btn[href]').forEach((a) => a.classList.toggle('is-on', path.startsWith(new URL(a.href).pathname)));
+
+    // ── Scroll progress ─────────────────────────────────────────────────────
+    const bar = document.getElementById('progress-bar');
+    const onScroll = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar) bar.style.width = total > 0 ? `${(window.scrollY / total) * 100}%` : '0%';
+    };
+    window.removeEventListener('scroll', (window as Window & { __onScroll?: () => void }).__onScroll ?? onScroll);
+    (window as Window & { __onScroll?: () => void }).__onScroll = onScroll;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    updateCartBadge();
+    initTimers();
   }
 
   document.addEventListener('astro:page-load', initPage);

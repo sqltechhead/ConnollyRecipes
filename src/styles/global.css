@@ -1,117 +1,343 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/nunito/900.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Sticker book: a well-used family cookbook with stickers stuck all over it.
+   Light is the default; "after hours" (dark) keeps the stickers and dims the paper.
+   Values are RGB triplets so Tailwind's /opacity modifiers work.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  --paper: 251 243 228;   /* page */
+  --card: 255 253 247;    /* index cards */
+  --ink: 43 29 22;        /* text + sticker outlines */
+  --ink-2: 90 68 54;
+  --muted: 138 114 98;
+  --line: 43 29 22;
+  --soft: 232 216 192;    /* hairlines, empty states */
+  --shadow: 90 60 30;
+  --tape: 245 194 66;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: 29 23 20;
+  --card: 42 34 29;
+  --ink: 251 243 228;
+  --ink-2: 222 205 184;
+  --muted: 168 148 130;
+  --line: 251 243 228;
+  --soft: 68 56 48;
+  --shadow: 0 0 0;
+  --tape: 245 194 66;
+  color-scheme: dark;
+}
+
 @layer base {
   body {
-    @apply bg-cream-100 text-brown-900 font-sans antialiased;
+    @apply bg-paper text-ink font-sans antialiased;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
-    letter-spacing: -0.02em;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    letter-spacing: -0.015em;
+  }
+  ::selection { background: #f5c242; color: #2b1d16; }
+  :focus-visible { outline: 3px solid #e6452e; outline-offset: 3px; border-radius: 6px; }
+}
+
+/* Print grain over everything: makes the flat colours feel printed, not rendered */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark body::before { opacity: 0.22; mix-blend-mode: screen; filter: invert(1); }
+
+@layer components {
+  /* Die-cut sticker: thick paper edge, ink outline, hard shadow */
+  .sticker {
+    @apply border-[2.5px] border-line shadow-sticker;
+  }
+  /* Index card */
+  .index-card {
+    @apply bg-card border-[2.5px] border-line rounded-blob shadow-sticker;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgb(var(--soft) / 0.55) 27px 28px);
+    background-position: 0 3.2rem;
+  }
+  /* Washi tape strip — position it with top/left utilities */
+  .tape {
+    position: absolute;
+    width: 5.5rem;
+    height: 1.6rem;
+    background: rgb(var(--tape) / 0.78);
+    clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .tape-pink { background: rgb(255 143 184 / 0.8); }
+  .tape-green { background: rgb(124 198 122 / 0.8); }
+  .tape-blue { background: rgb(111 168 255 / 0.75); }
+
+  /* Price-tag style sticker: "Smoking · 6 hrs" */
+  .price-tag {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#2b1d16] border-2 border-line;
+    border-radius: 0.5rem 0.9rem 0.6rem 1rem;
+    box-shadow: 2px 2px 0 rgb(var(--line) / 1);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-11 px-5 font-extrabold border-[2.5px] border-line rounded-full shadow-sticker transition-transform duration-150 select-none;
+  }
+  .btn:hover { transform: translate(-1px, -2px) rotate(-1deg); }
+  .btn:active { transform: translate(2px, 3px); box-shadow: none; }
+  .btn-primary { @apply bg-tomato text-[#fff8ee]; }
+  .btn-ink { @apply bg-ink text-paper; }
+  .btn-paper { @apply bg-card text-ink; }
+  .btn-sm { @apply h-9 px-3.5 text-sm; }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 h-9 px-3.5 text-sm font-bold border-2 border-line rounded-full bg-card text-ink transition-colors;
+  }
+  .chip[aria-pressed='true'] { @apply bg-ink text-paper; }
+
+  .field {
+    @apply h-12 px-4 bg-card text-ink border-[2.5px] border-line rounded-2xl font-semibold placeholder:text-muted focus:outline-none;
+  }
+  .field:focus { box-shadow: 3px 4px 0 #e6452e; }
+
+  .eyebrow {
+    @apply text-xs font-black uppercase tracking-[0.22em] text-tomato;
+  }
+  .dark .eyebrow { color: #ff8a6b; }
+
+  .scribble-underline {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9c22-6 44 3 66-1s44-6 66-1 44 4 64-2' stroke='%23f5c242' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") bottom / 100% 0.32em no-repeat;
+    padding-bottom: 0.06em;
   }
 }
 
-/* Sticky shrinking header */
+/* Hand-drawn checkbox used outside recipe content */
+.sl-check {
+  appearance: none; -webkit-appearance: none; width: 1.35rem; height: 1.35rem; flex-shrink: 0; cursor: pointer; position: relative;
+  border: 2.5px solid rgb(var(--line)); border-radius: 0.4rem 0.55rem 0.35rem 0.5rem; background: rgb(var(--card));
+}
+.sl-check:checked { background: #7cc67a; transform: rotate(-6deg); }
+.sl-check:checked::after { content: ''; position: absolute; left: 0.32rem; top: 0.05rem; width: 0.4rem; height: 0.75rem; border: solid #2b1d16; border-width: 0 3px 3px 0; transform: rotate(42deg); }
+
+/* Dashed "nothing here" box */
+.empty-note { text-align: center; padding: 4rem 1rem; font-weight: 800; color: rgb(var(--muted)); border: 2.5px dashed rgb(var(--soft)); border-radius: 1.5rem; }
+
+/* Gentle tilt variety for cards and stickers */
+.tilt-1 { transform: rotate(-1.4deg); }
+.tilt-2 { transform: rotate(1deg); }
+.tilt-3 { transform: rotate(-0.6deg); }
+.tilt-4 { transform: rotate(1.6deg); }
+
+/* Sticky header */
 #site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  transition: box-shadow 0.25s ease;
-}
-#site-header.scrolled {
-  box-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
-}
-.header-inner {
-  transition: height 0.25s ease;
-}
-#site-header.scrolled .header-inner {
-  height: 3rem !important;
 }
 
-/* Scroll fade-up animations */
-.fade-up {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.fade-up.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* Scroll fade-up */
+.fade-up { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fade-up.visible { opacity: 1; transform: none; }
+.fade-up.visible.tilt-1 { transform: rotate(-1.4deg); }
+.fade-up.visible.tilt-2 { transform: rotate(1deg); }
+.fade-up.visible.tilt-3 { transform: rotate(-0.6deg); }
+.fade-up.visible.tilt-4 { transform: rotate(1.6deg); }
 .fade-up[data-delay="1"] { transition-delay: 0.05s; }
 .fade-up[data-delay="2"] { transition-delay: 0.10s; }
 .fade-up[data-delay="3"] { transition-delay: 0.15s; }
-.fade-up[data-delay="4"] { transition-delay: 0.20s; }
-.fade-up[data-delay="5"] { transition-delay: 0.25s; }
-.fade-up[data-delay="6"] { transition-delay: 0.30s; }
-.fade-up[data-delay="7"] { transition-delay: 0.35s; }
-.fade-up[data-delay="8"] { transition-delay: 0.40s; }
-.fade-up[data-delay="9"] { transition-delay: 0.45s; }
 
-/* Custom ingredient checkboxes */
-.recipe-content input[type="checkbox"] {
+/* Recipe card hover: lift off the page */
+.recipe-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.recipe-card:hover { transform: rotate(0deg) translateY(-4px) !important; box-shadow: 6px 8px 0 rgb(var(--line) / 1); }
+
+/* ── Ingredient checkboxes + scribble strike-through ───────────────────────── */
+.recipe-content ul:has(input[type='checkbox']) { list-style: none; padding-left: 0; }
+.recipe-content li:has(> input[type='checkbox']) { padding-left: 0; display: flex; align-items: flex-start; gap: 0.6rem; }
+.recipe-content li:has(> input[type='checkbox'])::before { display: none; }
+.recipe-content input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  border: 2px solid #c1440e;
-  border-radius: 4px;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0.2rem 0 0;
+  flex-shrink: 0;
+  border: 2.5px solid rgb(var(--line));
+  border-radius: 0.4rem 0.55rem 0.35rem 0.5rem;
+  background: rgb(var(--card));
   cursor: pointer;
   position: relative;
-  flex-shrink: 0;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-  display: inline-block;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
-.recipe-content input[type="checkbox"]:checked {
-  background-color: #c1440e;
-  border-color: #c1440e;
-}
-.recipe-content input[type="checkbox"]:checked::after {
+.recipe-content input[type='checkbox']:checked { background: #7cc67a; transform: rotate(-6deg) scale(1.08); }
+.recipe-content input[type='checkbox']:checked::after {
   content: '';
   position: absolute;
-  left: 3px;
-  top: 0px;
-  width: 5px;
-  height: 9px;
-  border: 2px solid white;
-  border-top: none;
-  border-left: none;
-  transform: rotate(45deg);
+  left: 0.32rem;
+  top: 0.05rem;
+  width: 0.4rem;
+  height: 0.75rem;
+  border: solid #2b1d16;
+  border-width: 0 3px 3px 0;
+  transform: rotate(42deg);
 }
+.ing-text {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7c10-3 18 2 28-1s20-3 30 0 22 2 30-1 18-1 28 1' stroke='%23e6452e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") left 55% / 0% 0.7em no-repeat;
+  transition: background-size 0.45s cubic-bezier(.6,.1,.3,1), opacity 0.3s ease;
+}
+li.ing-done .ing-text { background-size: 100% 0.7em; opacity: 0.55; }
 
-/* Dark mode prose overrides */
-.dark .recipe-content {
-  --tw-prose-body: #ecd9c0;
-  --tw-prose-headings: #faf7f2;
-  --tw-prose-lead: #ecd9c0;
-  --tw-prose-links: #ff8a57;
-  --tw-prose-bold: #faf7f2;
-  --tw-prose-counters: #ecd9c0;
-  --tw-prose-bullets: #ff8a57;
-  --tw-prose-hr: #3a3029;
-  --tw-prose-quotes: #ecd9c0;
-  --tw-prose-quote-borders: #ff7a45;
-  --tw-prose-captions: #ecd9c0;
-  --tw-prose-code: #faf7f2;
-  --tw-prose-pre-bg: #211b16;
-  --tw-prose-th-borders: #3a3029;
-  --tw-prose-td-borders: #3a3029;
+/* Method steps as numbered stickers */
+.recipe-content ol { list-style: none; padding-left: 0; counter-reset: step; }
+.recipe-content ol > li { counter-increment: step; position: relative; padding-left: 3rem; margin-bottom: 1rem; }
+.recipe-content ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  font-family: 'Fraunces Variable', serif;
+  font-weight: 900;
+  font-size: 1rem;
+  color: #2b1d16;
+  background: #f5c242;
+  border: 2.5px solid rgb(var(--line));
+  border-radius: 50% 44% 52% 46%;
+  box-shadow: 2px 2px 0 rgb(var(--line));
+}
+.recipe-content ol > li:nth-child(4n+2)::before { background: #ff8fb8; }
+.recipe-content ol > li:nth-child(4n+3)::before { background: #7cc67a; }
+.recipe-content ol > li:nth-child(4n+4)::before { background: #6fa8ff; }
+.recipe-content h2 { font-size: 2rem; font-weight: 900; margin-top: 2.2em; }
+.recipe-content h3 { font-weight: 800; }
+
+/* Tap-to-start timer chip inside method steps */
+.timer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #2b1d16;
+  background: #f5c242;
+  border: 2px solid rgb(var(--line));
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 rgb(var(--line));
+  cursor: pointer;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+  transition: transform 0.12s ease;
+}
+.timer-chip:hover { transform: rotate(-3deg) scale(1.05); }
+.timer-chip.running { background: #7cc67a; }
+
+/* ── Playful motion ─────────────────────────────────────────────────────────── */
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.35) rotate(-6deg); } 70% { transform: scale(0.92) rotate(3deg); } 100% { transform: scale(1); } }
+.bump { animation: bump 0.4s ease; }
+
+@keyframes heart-fly {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--r)); opacity: 0; }
+}
+.heart-particle { position: fixed; z-index: 600; pointer-events: none; font-size: 16px; animation: heart-fly 0.8s ease-out forwards; }
+
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); opacity: 0.9; }
+}
+.confetti-piece { position: fixed; top: 0; z-index: 700; pointer-events: none; animation: confetti-fall var(--t) cubic-bezier(.25,.6,.4,1) forwards; }
+
+@keyframes smoke-rise {
+  0% { transform: translateY(10px) scaleX(1); opacity: 0; }
+  20% { opacity: 0.6; }
+  100% { transform: translateY(-70px) scaleX(1.6); opacity: 0; }
+}
+.smoke path { animation: smoke-rise 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+.smoke path:nth-child(2) { animation-delay: 1.5s; }
+.smoke path:nth-child(3) { animation-delay: 3s; }
+
+@keyframes stamp-in { 0% { transform: scale(2.4) rotate(-18deg); opacity: 0; } 60% { transform: scale(0.92) rotate(-10deg); opacity: 1; } 100% { transform: scale(1) rotate(-12deg); } }
+.stamp-in { animation: stamp-in 0.45s cubic-bezier(.3,1.4,.6,1) both; }
+
+@keyframes wobble { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .fade-up { opacity: 1; transform: none; }
 }
 
 @media print {
-  header, footer, #scaler, nav, #cook-mode-btn {
-    display: none !important;
-  }
-  body {
-    background: white;
-  }
-  .recipe-content {
-    max-width: 100%;
-  }
+  header, footer, #scaler, #tin-tool, nav, #cook-mode-btn, #timer-dock, .no-print, .timer-chip { display: none !important; }
+  body { background: white; }
+  body::before { display: none; }
+  .recipe-content { max-width: 100%; }
 }
+
+/* ── Timer dock ─────────────────────────────────────────────────────────────── */
+#timer-dock {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 520;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(20rem, calc(100vw - 2rem));
+}
+#timer-dock[hidden] { display: none; }
+body.cooking #timer-dock { bottom: 6.5rem; }
+.timer-pill {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+  background: rgb(var(--card));
+  color: rgb(var(--ink));
+  border: 2.5px solid rgb(var(--line));
+  border-radius: 1.1rem 0.9rem 1.2rem 0.8rem;
+  box-shadow: 3px 4px 0 rgb(var(--line));
+}
+.timer-bar { position: absolute; inset: 0 auto 0 0; background: rgb(245 194 66 / 0.35); transition: width 0.5s linear; }
+.timer-body { position: relative; flex: 1; display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+.timer-time { font-family: 'Fraunces Variable', serif; font-weight: 900; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.timer-label { font-weight: 800; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; flex-direction: column; line-height: 1.15; }
+.timer-label small { font-weight: 600; color: rgb(var(--muted)); overflow: hidden; text-overflow: ellipsis; }
+.timer-pill button {
+  position: relative;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  border: 2px solid rgb(var(--line));
+  border-radius: 999px;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-weight: 900;
+  font-size: 0.8rem;
+}
+.timer-pill.is-done { background: #7cc67a; color: #2b1d16; animation: wobble 0.5s ease-in-out infinite; }
+.timer-pill.is-done .timer-label small { color: #2b1d16; }

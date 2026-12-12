@@ -3,6 +3,7 @@ title: "Mincemeat"
 date: 2023-12-15
 category: cakes
 tags: ["ChristmasBaking"]
+image: assets/images/Mincemeat.jpg
 servings: 4
 ---
 

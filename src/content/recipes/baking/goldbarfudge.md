@@ -7,10 +7,10 @@ servings: 4
 ---
 
 ## Ingredients
-- [ ] 397g Tin Condensed Milk
-- [ ] 600g White Chocolate
-- [ ] 2 tsp Vanilla Extract
-- [ ] 14 Gold Bars
+- [ ] 397g tin of condensed milk
+- [ ] 600g white chocolate
+- [ ] 2 tsp vanilla extract
+- [ ] 14 Gold bars
 
 ## Method
 1. Line a 24cm square tin with baking paper.

@@ -7,14 +7,14 @@ servings: 4
 ---
 
 ## Ingredients
-- [ ] 50g Dark Brown Sugar
-- [ ] 2tbsp Worcestershire Sauce
-- [ ] 1tbsp Apple Cider Vinegar 
-- [ ] 200g Ketchup
-- [ ] 1tsp English Mustard
+- [ ] 50g dark brown sugar
+- [ ] 2 tbsp Worcestershire sauce
+- [ ] 1 tbsp apple cider vinegar
+- [ ] 200g ketchup
+- [ ] 1 tsp English mustard
 - [ ] Salt and pepper to taste
-- [ ] 1tsp Garlic Granules
+- [ ] 1 tsp garlic granules
 
 ## Method
-1. Put all the ingredients into a saucepan
-2. SImmer over a low heat for 10 minutes or until the right taste and consistency.
+1. Put all the ingredients into a saucepan.
+2. Simmer over a low heat for 10 minutes, or until it reaches the right taste and consistency.

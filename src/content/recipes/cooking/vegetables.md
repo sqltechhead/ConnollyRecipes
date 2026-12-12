@@ -7,13 +7,11 @@ servings: 4
 ---
 
 ## Ingredients
-
-- [ ] 500g Sprouts
-- [ ] 500g Peas
-- [ ] 2 Broccolis
+- [ ] 500g sprouts
+- [ ] 500g peas
+- [ ] 2 heads of broccoli
 
 ## Method
-
-1. Peal and de-stalk the sprouts
-2. Put all the vegetables into each steamer section
-3. Steam for 30 minutes
+1. Peel and de-stalk the sprouts.
+2. Put each vegetable into its own steamer section.
+3. Steam for 30 minutes.

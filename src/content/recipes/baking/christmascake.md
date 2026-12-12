@@ -9,32 +9,32 @@ servings: 4
 
 ## Ingredients
 ### Cake
-- [ ] 525g Currants
-- [ ] 225g Sultanas
-- [ ] 225g Raisins
-- [ ] 110g Mixed candied peel
-- [ ] 165g Glace cherries, halved
-- [ ] 300g Plain flour
+- [ ] 525g currants
+- [ ] 225g sultanas
+- [ ] 225g raisins
+- [ ] 110g mixed candied peel
+- [ ] 165g glacé cherries, halved
+- [ ] 300g plain flour
 - [ ] Pinch salt
-- [ ] ½ tsp Mixed spice
-- [ ] ½ tsp Ground cinnamon
-- [ ] ½ tsp Ground nutmeg
-- [ ] 300g Butter, slightly softened
-- [ ] 300g Soft brown sugar
+- [ ] ½ tsp mixed spice
+- [ ] ½ tsp ground cinnamon
+- [ ] ½ tsp ground nutmeg
+- [ ] 300g butter, slightly softened
+- [ ] 300g soft brown sugar
 - [ ] Zest of 1 lemon
 - [ ] 6 large eggs, beaten
-- [ ] 3 tbsp Brandy
+- [ ] 3 tbsp brandy
 
 ### Feeding
 - [ ] Brandy, 2 tbsp per week
 
 ### Marzipan
-- [ ] 400g Marzipan
+- [ ] 400g marzipan
 
 ### Icing
-- [ ] 3 Egg whites
-- [ ] 550g Icing sugar
-- [ ] 2 tsp Glycerine
+- [ ] 3 egg whites
+- [ ] 550g icing sugar
+- [ ] 2 tsp glycerine
 
 ## Method
 ### Cake

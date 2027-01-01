@@ -41,3 +41,4 @@ Makes 10 milk chocolate and 10 white chocolate cookies.
 - To check the temperature, push a probe into the middle of a cookie from the side, avoiding melted chocolate and the tray.
 - Freeze the raw dough balls and bake from frozen, adding a minute or two.
 - Baked cookies keep for 4 to 5 days in an airtight tin.
+- Freeze the baked cookies once they're completely cool, then take out what you need each morning. They'll defrost in the lunch box by lunchtime.

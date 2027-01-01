@@ -9,7 +9,7 @@ cookTime: "11 mins"
 description: "Small NYC-style cookies for the kids' lunch boxes, half milk chocolate and half white chocolate."
 ---
 
-Adapted from [Jane's Patisserie NYC Chocolate Chip Cookies](https://www.janespatisserie.com/2020/04/25/nyc-chocolate-chip-cookies/), with less chocolate and smaller cookies. Makes 10 milk chocolate and 10 white chocolate.
+Makes 10 milk chocolate and 10 white chocolate cookies.
 
 ## Ingredients
 - [ ] 125g unsalted butter

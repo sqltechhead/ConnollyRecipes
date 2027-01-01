@@ -32,11 +32,10 @@ Makes 10 milk chocolate and 10 white chocolate cookies.
 4. Split the dough evenly between two bowls, roughly 330g in each.
 5. Mix the milk chocolate chips into one half and the white chocolate chips into the other, so each cookie has just one type of chocolate.
 6. Divide the dough into 40g pieces and roll into balls. This should make 20 cookies, 10 of each.
-7. Chill the balls in the freezer for 30 minutes, or in the fridge for 1 hour.
-8. Preheat the oven to 180°C fan (200°C conventional).
-9. Space the balls out on lined trays. Press them down a little if you want flatter cookies.
-10. Bake for 9-11 minutes, until the edges are set but the middles still look soft. For gooey cookies, take them out when the centre reaches 82°C. For a firmer cookie, go to 90°C.
-11. Leave to cool on the tray for 30 minutes. They carry on baking as they cool.
+7. Preheat the oven to 180°C fan (200°C conventional).
+8. Space the balls out on lined trays. Press them down a little if you want flatter cookies.
+9. Bake for 9-11 minutes, until the edges are set but the middles still look soft. For gooey cookies, take them out when the centre reaches 82°C. For a firmer cookie, go to 90°C.
+10. Leave to cool on the tray for 30 minutes. They carry on baking as they cool.
 
 ## Tips
 - To check the temperature, push a probe into the middle of a cookie from the side, avoiding melted chocolate and the tray.

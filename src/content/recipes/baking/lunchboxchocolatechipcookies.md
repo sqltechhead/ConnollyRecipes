@@ -3,6 +3,7 @@ title: "Lunch Box Chocolate Chip Cookies"
 date: 2027-01-01
 category: traybakes
 tags: ["Cookies", "LunchBox"]
+image: assets/images/LunchBoxCookies.jpg
 servings: 20
 prepTime: "20 mins"
 cookTime: "11 mins"

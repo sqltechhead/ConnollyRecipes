@@ -57,7 +57,7 @@ tags: ["Tag1"]           # optional
 servings: 4
 prepTime: "30 mins"      # optional
 cookTime: "2 hours"      # optional
-image: assets/images/filename.jpg  # optional
+image: assets/images/filename.jpg  # required — see "Photos"
 description: "One sentence shown on the recipe card."
 plan:                    # optional — enables the eat-at planner
   - label: "Rub the meat"
@@ -75,6 +75,17 @@ wood: ["Oak"]            # optional — overrides the wood suggested from the me
 - Sub-sections within ingredients use `###` headings between `## Ingredients` and `## Method`
 - Internal links use `/recipes/{category}/{slug}` — the remark plugin no longer prefixes these
 - Images go in `public/assets/images/`
+
+### Photos
+
+Every recipe must have a photo. Do not open a PR for a new recipe without one.
+
+- If no photo has been supplied, ask for it before opening the PR
+- Use a real photo of the finished dish, not a stock image, a generated image or one taken from another site
+- Save it in `public/assets/images/` and set `image:` in the frontmatter
+- Use landscape, ideally 4:3, with the food in the middle: recipe pages crop to 16:9 and cards to 4:3
+- Strip location metadata before committing, as the repo is public
+- Some older recipes have no photo yet; add one when updating them if it is available
 
 ### What reads the Markdown
 
